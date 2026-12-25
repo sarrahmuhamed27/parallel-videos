@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CS471 Parallel Processing — Lectures 8 and 9: Concurrency and Synchronization</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+@page { size: A4; margin: 18mm; }
+* { box-sizing: border-box; }
+body { font-family: 'Segoe UI', 'Cairo', Arial, sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.65; font-size: 10.5pt; max-width: 174mm; margin: 0 auto; padding: 12mm; padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+.header-box { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #f8fafc; padding: 18px 22px; border-radius: 10px; text-align: center; margin-bottom: 20px; }
+.header-box h2 { margin: 0 0 6px; font-size: 16pt; line-height:1.35; }
+.header-box p { margin:0; }
+.section-divider { border-top: 2px solid #3b82f6; border-bottom: 1px solid #cbd5e1; padding: 10px 0; margin: 20px 0 14px 0; font-weight: 700; color: #1e40af; font-size: 11pt; text-transform: uppercase; letter-spacing: 0.04em; }
+.question-box { background: #ffffff; border: 1px solid #e2e8f0; border-left: 3px solid #3b82f6; border-radius: 6px; padding: 12px 16px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+.question-box p { margin: 0 0 8px; }
+.choice { padding: 6px 10px; margin: 2px 0; border-radius: 3px; min-height: 32px; overflow-wrap:anywhere; }
+.choice:hover { background: #f1f5f9; }
+.tf-box { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 4px; padding: 4px 8px; display: inline-block; font-weight: 600; color: #92400e; }
+.calc-box { background: #faf5ff; border: 1px solid #d8b4fe; border-radius: 6px; padding: 12px 16px; margin: 8px 0; font-family: 'Courier New', monospace; font-size: 9.5pt; overflow-wrap:anywhere; }
+.svg-diagram-box { background: #ffffff; border: 2px solid #0284c7; border-radius: 8px; padding: 14px 16px; margin: 10px 0; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.15); }
+.svg-diagram-box .diagram-title { font-weight: 700; color: #0c4a6e; font-size: 9.5pt; margin-bottom: 10px; border-bottom: 1px dashed #bae6fd; padding-bottom: 6px; text-align: center; }
+.svg-diagram-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.svg-diagram-box .diagram-caption { font-size: 9pt; color: #64748b; text-align: center; margin-top: 8px; font-style: italic; }
+.answer-section { background: #f0fdf4; border: 1px solid #86efac; border-radius: 6px; padding: 10px 14px; margin: 6px 0; }
+.answer-section p { margin:0 0 6px; }
+.answer-correct { background: #dcfce7; border-left: 3px solid #22c55e; padding: 6px 10px; margin: 4px 0; border-radius: 0 4px 4px 0; color: #14532d; }
+.answer-wrong { background: #fef2f2; border-left: 3px solid #ef4444; padding: 6px 10px; margin: 4px 0; border-radius: 0 4px 4px 0; color: #7f1d1d; }
+.step-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 8px 12px; margin: 6px 0; font-family: 'Courier New', monospace; font-size: 10pt; }
+.footer-box { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #f8fafc; padding: 18px 22px; border-radius: 10px; text-align: center; margin-top: 24px; }
+table { max-width:100%; }
+@media (max-width:640px){ body{padding:14px 12px 28px;} .header-box h2{font-size:14pt;} .question-box{padding:12px;} }
+@media print {
+body { background: #ffffff; padding: 0; font-size: 10pt; }
+.header-box, .footer-box, .question-box, .calc-box, .svg-diagram-box, .answer-section, .answer-correct, .answer-wrong, .section-divider { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+.question-box, .calc-box, .svg-diagram-box, .answer-section { page-break-inside: avoid; break-inside: avoid; }
+.choice:hover { background: transparent; }
+}
+</style>
+</head>
+<body>
+<div class="header-box">
+<h2>CS471 Parallel Processing — Lectures 8 and 9: Concurrency and Synchronization</h2>
+<p>Easy / Medium / Hard (سهل / متوسط / صعب) | Answer Key Included</p>
+</div>
+<div class="section-divider">Questions</div>
+
+<div class="question-box"><p><strong>Q1.</strong> A system typically consists of several — perhaps hundreds or thousands of — threads that often share what?</p>
+<div class="choice">A) Only the program counter</div>
+<div class="choice">B) User data</div>
+<div class="choice">C) Separate address spaces with nothing shared</div>
+<div class="choice">D) The same stack frame</div>
+</div>
+<div class="question-box"><p><strong>Q2.</strong> An independent process is best described as one whose execution:</p>
+<div class="choice">A) Can only run on a uniprocessor</div>
+<div class="choice">B) Does not affect the execution of other processes</div>
+<div class="choice">C) Shares data with every other process</div>
+<div class="choice">D) Must wait for a cooperating process to finish</div>
+</div>
+<div class="question-box"><p><strong>Q3.</strong> A cooperating process differs from an independent process because it:</p>
+<div class="choice">A) Can affect or be affected by other processes and may share data</div>
+<div class="choice">B) Never shares data</div>
+<div class="choice">C) Always executes atomically</div>
+<div class="choice">D) Runs without an operating system</div>
+</div>
+<div class="question-box"><p><strong>Q4.</strong> Cooperating processes can be allowed to share data only through shared memory.</p>
+<div class="choice">A) <span class="tf-box">FALSE</span></div>
+<div class="choice">B) <span class="tf-box">TRUE</span></div>
+</div>
+<div class="question-box"><p><strong>Q5.</strong> Concurrent access to shared data may result in:</p>
+<div class="choice">A) Elimination of race conditions</div>
+<div class="choice">B) Guaranteed correctness</div>
+<div class="choice">C) Data inconsistency</div>
+<div class="choice">D) Automatic mutual exclusion</div>
+</div>
+<div class="question-box"><p><strong>Q6.</strong> In Java, Runnable is:</p>
+<div class="choice">A) A concrete thread that starts itself</div>
+<div class="choice">B) An interface describing what a thread is supposed to do</div>
+<div class="choice">C) A type of semaphore</div>
+<div class="choice">D) A lock object</div>
+</div>
+<div class="question-box"><p><strong>Q7.</strong> A class implementing Runnable must provide an implementation of:</p>
+<div class="choice">A) join()</div>
+<div class="choice">B) run()</div>
+<div class="choice">C) notify()</div>
+<div class="choice">D) start()</div>
+</div>
+<div class="question-box"><p><strong>Q8.</strong> Which code correctly creates and starts a thread running a Runnable task?</p>
+<div class="choice">A) MyRunnableTask t = new MyRunnableTask(); t.start();</div>
+<div class="choice">B) Thread t = new Thread(new MyRunnableTask()); t.start();</div>
+<div class="choice">C) Thread t = new Thread(); t.run(new MyRunnableTask());</div>
+<div class="choice">D) Runnable r = new Runnable(); r.start();</div>
+</div>
+<div class="question-box"><p><strong>Q9.</strong> An object of a class implementing Runnable is itself a thread.</p>
+<div class="choice">A) <span class="tf-box">TRUE</span></div>
+<div class="choice">B) <span class="tf-box">FALSE</span></div>
+</div>
+<div class="question-box"><p><strong>Q10.</strong> If multiple threads are created with the same Runnable object, then:</p>
+<div class="choice">A) The Runnable becomes synchronized automatically</div>
+<div class="choice">B) They execute the same run() code concurrently on shared object state</div>
+<div class="choice">C) Only the first thread may call run()</div>
+<div class="choice">D) Each thread gets a private copy of the object's fields automatically</div>
+</div>
+<div class="question-box"><p><strong>Q11.</strong> A race condition occurs when two or more processes/threads read or write shared data and:</p>
+<div class="choice">A) The final result depends on who runs precisely when</div>
+<div class="choice">B) Only one thread ever accesses the data</div>
+<div class="choice">C) The data is read-only</div>
+<div class="choice">D) The result is identical for every interleaving</div>
+</div>
+<div class="question-box"><p><strong>Q12.</strong> To guard against a race condition, we need to ensure that:</p>
+<div class="choice">A) Threads never wait</div>
+<div class="choice">B) Shared variables are made larger</div>
+<div class="choice">C) All threads run as fast as possible</div>
+<div class="choice">D) Only one process/thread at a time accesses the shared data in its critical section</div>
+</div>
+<div class="question-box"><p><strong>Q13.</strong> The two race-condition types highlighted are:</p>
+<div class="choice">A) Branch prediction and speculation</div>
+<div class="choice">B) Fetch and decode</div>
+<div class="choice">C) Load and store forwarding</div>
+<div class="choice">D) Read-modify-write and check-then-act</div>
+</div>
+<div class="question-box"><p><strong>Q14.</strong> count++ is the classic example of which race type?</p>
+<div class="choice">A) Check-then-act</div>
+<div class="choice">B) Deadlock</div>
+<div class="choice">C) Starvation</div>
+<div class="choice">D) Read-modify-write</div>
+</div>
+<div class="question-box"><p><strong>Q15.</strong> The train-ticket booking example is the classic example of which race type?</p>
+<div class="choice">A) Memory barrier</div>
+<div class="choice">B) Check-then-act</div>
+<div class="choice">C) Busy waiting</div>
+<div class="choice">D) Read-modify-write only</div>
+</div>
+<div class="question-box"><p><strong>Q16.</strong> In the ticket example, ticketsAvailable starts at ___ and how many passenger threads try to book?</p>
+<div class="choice">A) 2 tickets, 1 thread</div>
+<div class="choice">B) 1 ticket, 5 threads</div>
+<div class="choice">C) 1 ticket, 2 passenger threads</div>
+<div class="choice">D) 10 tickets, 2 threads</div>
+</div>
+<div class="question-box"><p><strong>Q17.</strong> In check-then-act, the race happens mainly because:</p>
+<div class="choice">A) The check and the following action are not atomic, so another thread can change the state between them</div>
+<div class="choice">B) Reading a variable is always slower than writing it</div>
+<div class="choice">C) sleep() automatically acquires a lock</div>
+<div class="choice">D) The variable must be static</div>
+</div>
+<div class="question-box"><p><strong>Q18.</strong> The ticket program's output ends with ticketsAvailable equal to:</p>
+<div class="choice">A) 0</div>
+<div class="choice">B) 1</div>
+<div class="choice">C) 2</div>
+<div class="choice">D) -1</div>
+</div>
+<div class="question-box"><p><strong>Q19.</strong> Why do both passengers book the last ticket?</p>
+<div class="choice">A) The ticket count is volatile</div>
+<div class="choice">B) Each thread has its own ticketsAvailable copy</div>
+<div class="choice">C) Both check ticketsAvailable &gt; 0 before either decrements it</div>
+<div class="choice">D) sleep(900) locks the object</div>
+</div>
+<div class="question-box"><p><strong>Q20.</strong> Making ticketsAvailable volatile alone would fix the ticket-booking race.</p>
+<div class="choice">A) <span class="tf-box">FALSE</span></div>
+<div class="choice">B) <span class="tf-box">TRUE</span></div>
+</div>
+<div class="question-box"><p><strong>Q21.</strong> In the counter example, two threads each run count++ how many times on a shared task object?</p>
+<div class="choice">A) 100,000 times each</div>
+<div class="choice">B) 1,000,000 times each</div>
+<div class="choice">C) 10 times each</div>
+<div class="choice">D) 1,000 times each</div>
+</div>
+<div class="question-box"><p><strong>Q22.</strong> The correct final count in the two-thread counter example should be:</p>
+<div class="choice">A) 1,030,992</div>
+<div class="choice">B) 1,000,000</div>
+<div class="choice">C) 1,904,891</div>
+<div class="choice">D) 2,000,000</div>
+</div>
+<div class="question-box"><p><strong>Q23.</strong> Running the counter program three times gave different outputs because:</p>
+<div class="choice">A) The loop count changes each run</div>
+<div class="choice">B) count is reset by join()</div>
+<div class="choice">C) The JVM prints random numbers</div>
+<div class="choice">D) Increments are lost when read-modify-write sequences interleave, and timing differs per run</div>
+</div>
+<div class="question-box"><p><strong>Q24.</strong> Trace: count=5. Thread A reads 5, thread B reads 5, A writes 6, B writes 6. After two increments count is:</p><div class='calc-box'>A: read count → 5 &nbsp;|&nbsp; B: read count → 5<br>A: write 5+1 = 6 &nbsp;|&nbsp; B: write 5+1 = 6<br>Expected 7, actual 6 (lost update)</div>
+<div class="choice">A) 6 — one increment was lost</div>
+<div class="choice">B) 7 — both increments counted</div>
+<div class="choice">C) 10 — increments multiplied</div>
+<div class="choice">D) 5 — no increment counted</div>
+</div>
+<div class="question-box"><p><strong>Q25.</strong> The general structure of a typical process Pi in the critical-section problem is, in order:</p>
+<div class="choice">A) Entry section → critical section → exit section → remainder section</div>
+<div class="choice">B) Remainder section → exit section → entry section → critical section</div>
+<div class="choice">C) Entry section → remainder section → critical section → exit section</div>
+<div class="choice">D) Critical section → entry section → remainder section → exit section</div>
+</div>
+<div class="question-box"><p><strong>Q26.</strong> The entry section's job is to:</p>
+<div class="choice">A) Execute the shared-data update itself</div>
+<div class="choice">B) Release the critical section</div>
+<div class="choice">C) Do unrelated work</div>
+<div class="choice">D) Request/obtain permission to enter the critical section</div>
+</div>
+<div class="question-box"><p><strong>Q27.</strong> The remainder section is the part of the process that accesses the shared data.</p>
+<div class="choice">A) <span class="tf-box">FALSE</span></div>
+<div class="choice">B) <span class="tf-box">TRUE</span></div>
+</div>
+<div class="question-box"><p><strong>Q28.</strong> In the reordering counter example, the shared flag is declared as:</p>
+<div class="choice">A) private int stopcount = 0;</div>
+<div class="choice">B) Semaphore stopcount = new Semaphore(1);</div>
+<div class="choice">C) public static volatile boolean stopcount = false;</div>
+<div class="choice">D) public static boolean stopcount = false; (not volatile)</div>
+</div>
+<div class="question-box"><p><strong>Q29.</strong> The counter() method in the reordering example:</p>
+<div class="choice">A) Books a ticket</div>
+<div class="choice">B) Decrements x to zero</div>
+<div class="choice">C) Sleeps 900 ms between increments</div>
+<div class="choice">D) Counts x upward while stopcount is false, then prints the count</div>
+</div>
+<div class="question-box"><p><strong>Q30.</strong> Main starts the counter thread, sleeps 100 ms, then:</p>
+<div class="choice">A) Shuts down an executor</div>
+<div class="choice">B) Sets stopcount = true and prints that it set the flag</div>
+<div class="choice">C) Decrements count</div>
+<div class="choice">D) Calls notifyAll()</div>
+</div>
+<div class="question-box"><p><strong>Q31.</strong> The reordering problem arises because the compiler may:</p>
+<div class="choice">A) Delete the main method</div>
+<div class="choice">B) Hoist the stopcount check out of the loop, since nothing in the loop changes it</div>
+<div class="choice">C) Convert count++ to a semaphore</div>
+<div class="choice">D) Run the loop on the GPU</div>
+</div>
+<div class="question-box"><p><strong>Q32.</strong> If stopcount were already true at the hoisted check, the counter would:</p>
+<div class="choice">A) Wait on a monitor</div>
+<div class="choice">B) Loop forever</div>
+<div class="choice">C) Count to 2,000,000</div>
+<div class="choice">D) Stop immediately and display x = 0</div>
+</div>
+<div class="question-box"><p><strong>Q33.</strong> After stopcount is made volatile, the counter loop stops because:</p>
+<div class="choice">A) The loop is guaranteed to see the updated flag value and the check is not hoisted/reordered away</div>
+<div class="choice">B) volatile makes x++ atomic</div>
+<div class="choice">C) volatile locks the whole counter method</div>
+<div class="choice">D) The main thread interrupts the counter thread automatically</div>
+</div>
+<div class="question-box"><p><strong>Q34.</strong> On a uniprocessor, a simple hardware approach to the critical-section problem is to:</p>
+<div class="choice">A) Use a thread pool</div>
+<div class="choice">B) Disable interrupts so running code executes without preemption</div>
+<div class="choice">C) Make all variables volatile</div>
+<div class="choice">D) Add more processors</div>
+</div>
+<div class="question-box"><p><strong>Q35.</strong> Disabling interrupts is an efficient general solution on multiprocessors.</p>
+<div class="choice">A) <span class="tf-box">TRUE</span></div>
+<div class="choice">B) <span class="tf-box">FALSE</span></div>
+</div>
+<div class="question-box"><p><strong>Q36.</strong> The three forms of synchronization hardware support named are:</p>
+<div class="choice">A) Volatile, join(), and notify()</div>
+<div class="choice">B) Caches, pipelines, and branch predictors</div>
+<div class="choice">C) Semaphores, monitors, and thread pools</div>
+<div class="choice">D) Memory barriers, hardware instructions, and atomic variables</div>
+</div>
+<div class="question-box"><p><strong>Q37.</strong> A computer architecture's memory model determines:</p>
+<div class="choice">A) How much RAM is installed</div>
+<div class="choice">B) Which programming language must be used</div>
+<div class="choice">C) What memory guarantees it will provide to an application program</div>
+<div class="choice">D) The clock speed</div>
+</div>
+<div class="question-box"><p><strong>Q38.</strong> In a strongly ordered memory model:</p>
+<div class="choice">A) No processor ever sees another's writes</div>
+<div class="choice">B) Writes are visible only after reboot</div>
+<div class="choice">C) A memory modification on one processor is immediately visible to all other processors</div>
+<div class="choice">D) Modifications may be visible to some processors before others</div>
+</div>
+<div class="question-box"><p><strong>Q39.</strong> In a weakly ordered memory model:</p>
+<div class="choice">A) Interrupts are always disabled</div>
+<div class="choice">B) Modifications to memory on one processor may not be immediately visible to others</div>
+<div class="choice">C) Threads cannot share memory</div>
+<div class="choice">D) Every write is instantly visible everywhere</div>
+</div>
+<div class="question-box"><p><strong>Q40.</strong> Because memory models vary by processor type, kernel developers cannot assume visibility of memory modifications on a shared-memory multiprocessor.</p>
+<div class="choice">A) <span class="tf-box">FALSE</span></div>
+<div class="choice">B) <span class="tf-box">TRUE</span></div>
+</div>
+<div class="question-box"><p><strong>Q41.</strong> A memory barrier instruction ensures that:</p>
+<div class="choice">A) Only one thread exists</div>
+<div class="choice">B) Cache is disabled forever</div>
+<div class="choice">C) All loads and stores before it complete before subsequent loads/stores are performed</div>
+<div class="choice">D) The program terminates</div>
+</div>
+<div class="question-box"><p><strong>Q42.</strong> The Java volatile keyword solves which two problems?</p>
+<div class="choice">A) Fairness and mutual exclusion</div>
+<div class="choice">B) Visibility of shared objects and instruction reordering</div>
+<div class="choice">C) Thread creation and thread pooling</div>
+<div class="choice">D) Deadlock and starvation</div>
+</div>
+<div class="question-box"><p><strong>Q43.</strong> When you write to a volatile variable, the value is guaranteed to be:</p>
+<div class="choice">A) Written directly to main memory</div>
+<div class="choice">B) Kept only in the writing CPU's cache</div>
+<div class="choice">C) Sent to other threads by message</div>
+<div class="choice">D) Written to disk</div>
+</div>
+<div class="question-box"><p><strong>Q44.</strong> When a thread reads a volatile variable, additionally:</p>
+<div class="choice">A) A new thread is created</div>
+<div class="choice">B) The thread enters a wait set</div>
+<div class="choice">C) All locks are released</div>
+<div class="choice">D) Other variables visible to the writing thread are refreshed/synchronized for the reader</div>
+</div>
+<div class="question-box"><p><strong>Q45.</strong> Without volatile or synchronization, two threads sharing an object may see:</p>
+<div class="choice">A) Only zeros</div>
+<div class="choice">B) Values from the future</div>
+<div class="choice">C) Stale values, because each CPU works on its own cached copy</div>
+<div class="choice">D) Always the latest value</div>
+</div>
+<div class="question-box"><p><strong>Q46.</strong> In the cache diagram, one thread sets count = 2 in its CPU cache while the other thread still reads:</p>
+<div class="choice">A) count = -1</div>
+<div class="choice">B) count = 0</div>
+<div class="choice">C) count = 2 from main memory</div>
+<div class="choice">D) count = 1 from its own stale cache copy</div>
+</div>
+<div class="question-box"><p><strong>Q47.</strong> Reads and writes of volatile variables cannot be reordered by the JVM.</p>
+<div class="choice">A) <span class="tf-box">FALSE</span></div>
+<div class="choice">B) <span class="tf-box">TRUE</span></div>
+</div>
+<div class="question-box"><p><strong>Q48.</strong> The happens-before guarantee for volatile writes means writes before a volatile write:</p>
+<div class="choice">A) Are discarded</div>
+<div class="choice">B) Happen after the read</div>
+<div class="choice">C) Are visible to a thread that subsequently reads that volatile variable</div>
+<div class="choice">D) Only affect the writing thread</div>
+</div>
+<div class="question-box"><p><strong>Q49.</strong> Volatile guarantees that count++ by many threads will produce the correct total.</p>
+<div class="choice">A) <span class="tf-box">TRUE</span></div>
+<div class="choice">B) <span class="tf-box">FALSE</span></div>
+</div>
+<div class="question-box"><p><strong>Q50.</strong> Why does volatile count++ still race? Because count++ is:</p>
+<div class="choice">A) A read-modify-write sequence; two threads can read the same value and both write value+1</div>
+<div class="choice">B) A single atomic instruction</div>
+<div class="choice">C) Blocked by the JVM</div>
+<div class="choice">D) Only allowed in synchronized blocks</div>
+</div>
+<div class="question-box"><p><strong>Q51.</strong> To guarantee the correct counter result, the lecture says to use:</p>
+<div class="choice">A) More volatile variables</div>
+<div class="choice">B) More threads</div>
+<div class="choice">C) A synchronized block (or atomic variables) around the update</div>
+<div class="choice">D) A longer sleep</div>
+</div>
+<div class="question-box"><p><strong>Q52.</strong> In short, volatile guarantees:</p>
+<div class="choice">A) Visibility of writes and ordering, but not atomicity of compound actions like count++</div>
+<div class="choice">B) Mutual exclusion between all threads</div>
+<div class="choice">C) That count++ is atomic</div>
+<div class="choice">D) Fair scheduling of waiting threads</div>
+</div>
+<div class="question-box"><p><strong>Q53.</strong> Atomic variables are built on hardware instructions such as:</p>
+<div class="choice">A) Branch prediction</div>
+<div class="choice">B) Compare-and-swap (CAS)</div>
+<div class="choice">C) Interrupt disabling only</div>
+<div class="choice">D) Page replacement</div>
+</div>
+<div class="question-box"><p><strong>Q54.</strong> An atomic variable provides:</p>
+<div class="choice">A) Automatic deadlock detection</div>
+<div class="choice">B) Atomic (uninterruptible) updates on shared data</div>
+<div class="choice">C) A thread pool</div>
+<div class="choice">D) Fair scheduling of all threads</div>
+</div>
+<div class="question-box"><p><strong>Q55.</strong> Plain counter: 4 threads each do val++ 1,000,000 times with no protection. A typical output is:</p>
+<div class="choice">A) 1550896 (less than 4,000,000, varies per run)</div>
+<div class="choice">B) Exactly 1000000</div>
+<div class="choice">C) -1</div>
+<div class="choice">D) Exactly 4000000 every run</div>
+</div>
+<div class="question-box"><p><strong>Q56.</strong> Using AtomicBoolean getAndSet as a spin lock around val++ (4 threads × 1M) gives:</p>
+<div class="choice">A) It deadlocks always</div>
+<div class="choice">B) 4000000</div>
+<div class="choice">C) 2000000</div>
+<div class="choice">D) 1550896</div>
+</div>
+<div class="question-box"><p><strong>Q57.</strong> In the getAndSet lock, a thread acquires the lock by:</p>
+<div class="choice">A) Joining the other threads</div>
+<div class="choice">B) Atomically setting the flag to true and proceeding only if the old value was false; otherwise spinning</div>
+<div class="choice">C) Calling wait()</div>
+<div class="choice">D) Disabling interrupts</div>
+</div>
+<div class="question-box"><p><strong>Q58.</strong> AtomicInteger addAndGet in the 4-thread × 1M counter gives:</p>
+<div class="choice">A) About 1.55 million</div>
+<div class="choice">B) 4000000</div>
+<div class="choice">C) 0</div>
+<div class="choice">D) 2000000</div>
+</div>
+<div class="question-box"><p><strong>Q59.</strong> compareAndExchange(0, 1) used as a CAS lock (4 threads × 1M) gives:</p>
+<div class="choice">A) 3593665</div>
+<div class="choice">B) 1550896</div>
+<div class="choice">C) 1171846</div>
+<div class="choice">D) 4000000</div>
+</div>
+<div class="question-box"><p><strong>Q60.</strong> compareAndExchange(0, 1) succeeds in acquiring the lock when:</p>
+<div class="choice">A) The thread sleeps first</div>
+<div class="choice">B) Another thread calls notify()</div>
+<div class="choice">C) The current value is already 1</div>
+<div class="choice">D) The current value is 0, so it is atomically changed to 1</div>
+</div>
+<div class="question-box"><p><strong>Q61.</strong> Two threads race on AtomicInteger flag=0. Both call compareAndExchange(0, 1) at the same time. What must happen?</p>
+<div class="choice">A) Both return 0 and both enter</div>
+<div class="choice">B) Exactly one succeeds (returns 0); the other sees 1 and must retry or wait</div>
+<div class="choice">C) Both return 1</div>
+<div class="choice">D) The value becomes 2</div>
+</div>
+<div class="question-box"><p><strong>Q62.</strong> join() is used in the counter examples to:</p>
+<div class="choice">A) Make main wait until the worker threads finish before printing the final value</div>
+<div class="choice">B) Wake waiting threads</div>
+<div class="choice">C) Start the threads</div>
+<div class="choice">D) Lock the counter</div>
+</div>
+<div class="question-box"><p><strong>Q63.</strong> Semaphores were introduced because previous critical-section solutions were:</p>
+<div class="choice">A) Complicated and generally inaccessible to application programmers</div>
+<div class="choice">B) Too fast</div>
+<div class="choice">C) Only available in Java</div>
+<div class="choice">D) Hardware instructions</div>
+</div>
+<div class="question-box"><p><strong>Q64.</strong> With Semaphore sem = new Semaphore(3), how many threads can be in the critical section at once?</p>
+<div class="choice">A) 3</div>
+<div class="choice">B) 1</div>
+<div class="choice">C) Unlimited</div>
+<div class="choice">D) 4</div>
+</div>
+<div class="question-box"><p><strong>Q65.</strong> A thread enters the semaphore-protected section by calling ___ and leaves by calling ___:</p>
+<div class="choice">A) lock() … unlock() on the semaphore</div>
+<div class="choice">B) wait() … notify()</div>
+<div class="choice">C) acquire() … release()</div>
+<div class="choice">D) start() … join()</div>
+</div>
+<div class="question-box"><p><strong>Q66.</strong> In the semaphore counter example (4 threads, Semaphore(3), each increments val 5 times in the section), the final val is:</p>
+<div class="choice">A) 15</div>
+<div class="choice">B) 5</div>
+<div class="choice">C) 20</div>
+<div class="choice">D) 4000000</div>
+</div>
+<div class="question-box"><p><strong>Q67.</strong> The semaphore example output shows interleaved lines like 'Second val=2', 'First val=…' because:</p>
+<div class="choice">A) Only one thread ever runs</div>
+<div class="choice">B) val is volatile</div>
+<div class="choice">C) Up to 3 threads are inside together, so their increments interleave (but each ++val print is still counted)</div>
+<div class="choice">D) The semaphore is broken</div>
+</div>
+<div class="question-box"><p><strong>Q68.</strong> A Semaphore(1) behaves like a mutual-exclusion lock allowing only one thread in the section.</p>
+<div class="choice">A) <span class="tf-box">FALSE</span></div>
+<div class="choice">B) <span class="tf-box">TRUE</span></div>
+</div>
+<div class="question-box"><p><strong>Q69.</strong> Semaphore sem = new Semaphore(2); five threads call sem.acquire(). How many enter immediately and how many wait?</p>
+<div class="choice">A) 5 enter, 0 wait</div>
+<div class="choice">B) 2 enter, 3 wait</div>
+<div class="choice">C) 3 enter, 2 wait</div>
+<div class="choice">D) 1 enters, 4 wait</div>
+</div>
+<div class="question-box"><p><strong>Q70.</strong> A semaphore differs from a busy-wait spin lock because:</p>
+<div class="choice">A) Waiting threads block instead of repeatedly checking, and release() returns a permit that can wake a waiter</div>
+<div class="choice">B) It never blocks any thread</div>
+<div class="choice">C) acquire() and release() must be called by the same thread like a lock owner</div>
+<div class="choice">D) It allows unlimited threads in the critical section</div>
+</div>
+<div class="question-box"><p><strong>Q71.</strong> A monitor in Java basically 'monitors':</p>
+<div class="choice">A) CPU temperature</div>
+<div class="choice">B) Network traffic</div>
+<div class="choice">C) Garbage collection only</div>
+<div class="choice">D) Access control of shared resources/objects among threads, so only one thread at a time gets the critical section</div>
+</div>
+<div class="question-box"><p><strong>Q72.</strong> In Java, every object has:</p>
+<div class="choice">A) One lock per method</div>
+<div class="choice">B) A single lock (monitor) associated with it</div>
+<div class="choice">C) No lock unless declared volatile</div>
+<div class="choice">D) A semaphore with 3 permits</div>
+</div>
+<div class="question-box"><p><strong>Q73.</strong> Instance variables needing protection are guarded by the monitor of:</p>
+<div class="choice">A) Each variable separately</div>
+<div class="choice">B) The instance/object itself</div>
+<div class="choice">C) The class, always</div>
+<div class="choice">D) The main thread</div>
+</div>
+<div class="question-box"><p><strong>Q74.</strong> A static synchronized method uses the class monitor, while an instance synchronized method uses the object's monitor.</p>
+<div class="choice">A) <span class="tf-box">TRUE</span></div>
+<div class="choice">B) <span class="tf-box">FALSE</span></div>
+</div>
+<div class="question-box"><p><strong>Q75.</strong> A monitor has an entry set and a wait set. The wait set is used to:</p><div class="svg-diagram-box"><div class="diagram-title">Monitor: entry set, owner, wait set</div><svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Monitor diagram"><rect x="0" y="0" width="640" height="220" fill="#F8FAFC" rx="8"/><defs><marker id="arrM" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#64748B"/></marker></defs><rect x="20" y="60" width="170" height="100" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/><text x="105" y="85" text-anchor="middle" font-family="Arial" font-size="14" fill="#0C4A6E" font-weight="bold">Entry set</text><text x="105" y="115" text-anchor="middle" font-family="Arial" font-size="12" fill="#0C4A6E">threads competing</text><text x="105" y="135" text-anchor="middle" font-family="Arial" font-size="12" fill="#0C4A6E">to enter</text><rect x="245" y="60" width="170" height="100" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/><text x="330" y="85" text-anchor="middle" font-family="Arial" font-size="14" fill="#14532D" font-weight="bold">Monitor owner</text><text x="330" y="115" text-anchor="middle" font-family="Arial" font-size="12" fill="#14532D">one thread inside</text><text x="330" y="135" text-anchor="middle" font-family="Arial" font-size="12" fill="#14532D">critical section</text><rect x="470" y="60" width="150" height="100" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="545" y="85" text-anchor="middle" font-family="Arial" font-size="14" fill="#92400E" font-weight="bold">Wait set</text><text x="545" y="115" text-anchor="middle" font-family="Arial" font-size="12" fill="#92400E">wait() released</text><text x="545" y="135" text-anchor="middle" font-family="Arial" font-size="12" fill="#92400E">the monitor</text><line x1="190" y1="110" x2="240" y2="110" stroke="#64748B" stroke-width="2" marker-end="url(#arrM)"/><line x1="415" y1="90" x2="465" y2="90" stroke="#64748B" stroke-width="2" marker-end="url(#arrM)"/><path d="M545 160 L545 195 L105 195 L105 165" fill="none" stroke="#64748B" stroke-width="2" marker-end="url(#arrM)"/><text x="330" y="212" text-anchor="middle" font-family="Arial" font-size="11" fill="#64748B">notify()/notifyAll() move waiters back to compete for entry</text></svg><div class="diagram-caption">Only the owner executes inside; waiters released the lock, entrants compete for it.</div></div>
+<div class="choice">A) Queue tasks for a thread pool</div>
+<div class="choice">B) Provide coordination between threads (threads waiting for a condition/notification)</div>
+<div class="choice">C) Store finished threads</div>
+<div class="choice">D) Hold the current owner</div>
+</div>
+<div class="question-box"><p><strong>Q76.</strong> When a thread arrives at a monitor region and no thread owns it and none is waiting in the entry set, it:</p>
+<div class="choice">A) Throws an exception</div>
+<div class="choice">B) Becomes the owner and enters immediately</div>
+<div class="choice">C) Must call wait() first</div>
+<div class="choice">D) Is placed in the wait set</div>
+</div>
+<div class="question-box"><p><strong>Q77.</strong> When the current owner exits the monitor, a newly arriving thread must:</p>
+<div class="choice">A) Enter automatically ahead of all waiters</div>
+<div class="choice">B) Wait forever</div>
+<div class="choice">C) Compete with threads waiting in the entry set; only one wins and becomes owner</div>
+<div class="choice">D) Acquire all object locks</div>
+</div>
+<div class="question-box"><p><strong>Q78.</strong> Monitor cooperation is needed when:</p>
+<div class="choice">A) Only one thread exists</div>
+<div class="choice">B) Threads never share data</div>
+<div class="choice">C) Data is read-only</div>
+<div class="choice">D) One thread needs data in a particular state and another thread is responsible for getting it into that state</div>
+</div>
+<div class="question-box"><p><strong>Q79.</strong> In the buffer example, the write thread fills the buffer and the read thread:</p>
+<div class="choice">A) Can do more reading once the writer has done more writing</div>
+<div class="choice">B) Never waits</div>
+<div class="choice">C) Owns the monitor permanently</div>
+<div class="choice">D) Writes the buffer itself</div>
+</div>
+<div class="question-box"><p><strong>Q80.</strong> Java monitors use which cooperation form, where the notifying thread keeps ownership until it releases the monitor?</p>
+<div class="choice">A) Disable interrupts</div>
+<div class="choice">B) Busy waiting</div>
+<div class="choice">C) Wait and Notify / Signal and Continue</div>
+<div class="choice">D) Signal and Wait (immediate handover)</div>
+</div>
+<div class="question-box"><p><strong>Q81.</strong> Monitor cooperation (wait/notify) is needed when:</p>
+<div class="choice">A) One thread must wait until shared data reaches a state another thread will produce</div>
+<div class="choice">B) Only one thread exists</div>
+<div class="choice">C) Threads never share data</div>
+<div class="choice">D) A variable is volatile</div>
+</div>
+<div class="question-box"><p><strong>Q82.</strong> The three synchronization ways in Java covered are:</p>
+<div class="choice">A) Volatile, atomic, and semaphore only</div>
+<div class="choice">B) Executor, pool, and queue</div>
+<div class="choice">C) wait, notify, and notifyAll only</div>
+<div class="choice">D) Synchronized method, synchronized block, and static synchronization</div>
+</div>
+<div class="question-box"><p><strong>Q83.</strong> A thread entering a synchronized method/block gets the lock; other threads wanting the shared resource must:</p>
+<div class="choice">A) Wait until the first thread finishes/releases the lock</div>
+<div class="choice">B) Spin in the wait set</div>
+<div class="choice">C) Enter anyway</div>
+<div class="choice">D) Create a new lock</div>
+</div>
+<div class="question-box"><p><strong>Q84.</strong> A synchronized method is used to:</p>
+<div class="choice">A) Lock the whole JVM forever</div>
+<div class="choice">B) Make the method run on a new thread</div>
+<div class="choice">C) Replace the constructor</div>
+<div class="choice">D) Lock an object for shared resources; the lock is released after the function completes</div>
+</div>
+<div class="question-box"><p><strong>Q85.</strong> Correct synchronized method syntax is:</p>
+<div class="choice">A) public int synchronized count(int pid) { … }</div>
+<div class="choice">B) synchronized public count int(int pid) { … }</div>
+<div class="choice">C) public synchronized int count(int pid) { … }</div>
+<div class="choice">D) public count synchronized(int pid) { … }</div>
+</div>
+<div class="question-box"><p><strong>Q86.</strong> Two threads call unsynchronized increment() 1,000,000 times each on the same counter. The final value is best described as:</p>
+<div class="choice">A) Always exactly 2,000,000</div>
+<div class="choice">B) Usually less than 2,000,000 and different from run to run, because updates are lost</div>
+<div class="choice">C) Always exactly 1,000,000</div>
+<div class="choice">D) Always 4,000,000</div>
+</div>
+<div class="question-box"><p><strong>Q87.</strong> Making increment() synchronized in that example gives:</p>
+<div class="choice">A) 2000000</div>
+<div class="choice">B) A deadlock</div>
+<div class="choice">C) 1000000</div>
+<div class="choice">D) 1171846</div>
+</div>
+<div class="question-box"><p><strong>Q88.</strong> Two separate counter objects obj1 and obj2, each incremented by its own pair of threads with synchronized methods, give:</p>
+<div class="choice">A) One shared total of 4000000 in each</div>
+<div class="choice">B) 1171846 each</div>
+<div class="choice">C) Deadlock because locks differ</div>
+<div class="choice">D) 2000000 for obj1 and 2000000 for obj2</div>
+</div>
+<div class="question-box"><p><strong>Q89.</strong> Synchronized methods on two different objects exclude each other.</p>
+<div class="choice">A) <span class="tf-box">TRUE</span></div>
+<div class="choice">B) <span class="tf-box">FALSE</span></div>
+</div>
+<div class="question-box"><p><strong>Q90.</strong> obj1 and obj2 are different objects. T1 is inside obj1 synchronized instance method. Which thread must wait?</p>
+<div class="choice">A) T2 calling obj2 synchronized instance method</div>
+<div class="choice">B) T3 calling a static synchronized method of the class</div>
+<div class="choice">C) T4 entering synchronized(obj1) block</div>
+<div class="choice">D) All of them must wait</div>
+</div>
+<div class="question-box"><p><strong>Q91.</strong> A synchronized block is preferred when:</p>
+<div class="choice">A) You want no locking at all</div>
+<div class="choice">B) You want to synchronize only a few lines, not the entire method</div>
+<div class="choice">C) The method is static only</div>
+<div class="choice">D) You need fairness</div>
+</div>
+<div class="question-box"><p><strong>Q92.</strong> synchronized(this) inside an instance method locks:</p>
+<div class="choice">A) The current object (this) — same lock as a synchronized instance method</div>
+<div class="choice">B) The calling thread</div>
+<div class="choice">C) A new object each time</div>
+<div class="choice">D) The class</div>
+</div>
+<div class="question-box"><p><strong>Q93.</strong> Synchronized-block counter example (synchronized(this){ count++; }) with 2 threads × 1M gives:</p>
+<div class="choice">A) 2000000</div>
+<div class="choice">B) 3593665</div>
+<div class="choice">C) 1550896</div>
+<div class="choice">D) 1171846</div>
+</div>
+<div class="question-box"><p><strong>Q94.</strong> Static count with non-static synchronized increment() on two objects (2 threads each × 1M) gave about:</p>
+<div class="choice">A) 2000000</div>
+<div class="choice">B) Exactly 4000000</div>
+<div class="choice">C) 3593665 instead of 4000000</div>
+<div class="choice">D) 1171846</div>
+</div>
+<div class="question-box"><p><strong>Q95.</strong> Making increment() static synchronized (lock on the class) in that example gives:</p>
+<div class="choice">A) Deadlock</div>
+<div class="choice">B) 2000000 per object in the shared count</div>
+<div class="choice">C) 3593665</div>
+<div class="choice">D) 4000000</div>
+</div>
+<div class="question-box"><p><strong>Q96.</strong> Synchronized and data visibility: entering a synchronized block ___ and exiting it ___:</p>
+<div class="choice">A) Waits … notifies</div>
+<div class="choice">B) Locks the class … unlocks the class</div>
+<div class="choice">C) Discards values … discards changes</div>
+<div class="choice">D) Refreshes values visible to the thread … commits/writes changes to main memory</div>
+</div>
+<div class="question-box"><p><strong>Q97.</strong> Synchronized visibility guarantees are similar to volatile: changes before exit are visible to the next thread entering on the same lock.</p>
+<div class="choice">A) <span class="tf-box">TRUE</span></div>
+<div class="choice">B) <span class="tf-box">FALSE</span></div>
+</div>
+<div class="question-box"><p><strong>Q98.</strong> Synchronized also restricts instruction reordering:</p>
+<div class="choice">A) Only for the main thread</div>
+<div class="choice">B) Only in static methods</div>
+<div class="choice">C) Not at all</div>
+<div class="choice">D) Before, inside, and after synchronized blocks, similar to volatile restrictions</div>
+</div>
+<div class="question-box"><p><strong>Q99.</strong> Synchronized block limitations include:</p>
+<div class="choice">A) It guarantees longest-waiting thread goes first</div>
+<div class="choice">B) Only one thread at a time (use Semaphore for N), no order/fairness guarantee — implement fairness yourself</div>
+<div class="choice">C) It allows unlimited threads</div>
+<div class="choice">D) It cannot be used with wait()</div>
+</div>
+<div class="question-box"><p><strong>Q100.</strong> A method updates shared count inside synchronized(this){ count++; } but reads count outside the block without synchronization. The read is:</p>
+<div class="choice">A) Guaranteed correct because part of the method is synchronized</div>
+<div class="choice">B) Still racy: only code inside the block is protected, so the outside read can see a stale/inconsistent value</div>
+<div class="choice">C) Atomic because count is an int</div>
+<div class="choice">D) Blocked until all writers finish forever</div>
+</div>
+<div class="question-box"><p><strong>Q101.</strong> wait() causes the current thread to wait until:</p>
+<div class="choice">A) A fixed 900 ms passes</div>
+<div class="choice">B) Another thread invokes notify() or notifyAll() for this object; the caller must own the object's monitor</div>
+<div class="choice">C) The thread pool shuts down</div>
+<div class="choice">D) join() is called on it</div>
+</div>
+<div class="question-box"><p><strong>Q102.</strong> Calling wait() releases the monitor lock while the thread waits.</p>
+<div class="choice">A) <span class="tf-box">FALSE</span></div>
+<div class="choice">B) <span class="tf-box">TRUE</span></div>
+</div>
+<div class="question-box"><p><strong>Q103.</strong> notify() wakes:</p>
+<div class="choice">A) All waiting threads</div>
+<div class="choice">B) The longest-waiting thread guaranteed</div>
+<div class="choice">C) A single thread waiting on this object's monitor, chosen arbitrarily if several wait</div>
+<div class="choice">D) Threads waiting on any object</div>
+</div>
+<div class="question-box"><p><strong>Q104.</strong> notifyAll() wakes:</p>
+<div class="choice">A) No threads; it is a no-op</div>
+<div class="choice">B) Only the owner</div>
+<div class="choice">C) All threads waiting on this object's monitor, but they must still reacquire the lock after the notifier releases it</div>
+<div class="choice">D) All threads in the JVM instantly inside the section</div>
+</div>
+<div class="question-box"><p><strong>Q105.</strong> After notify(), the notified thread immediately owns the monitor even though the notifier is still inside the synchronized block.</p>
+<div class="choice">A) <span class="tf-box">FALSE</span></div>
+<div class="choice">B) <span class="tf-box">TRUE</span></div>
+</div>
+<div class="question-box"><p><strong>Q106.</strong> Calling obj.wait() from code that does NOT hold obj monitor results in:</p>
+<div class="choice">A) The thread waits normally</div>
+<div class="choice">B) IllegalMonitorStateException, because wait()/notify() must be called by the monitor owner</div>
+<div class="choice">C) Automatic acquisition of the monitor</div>
+<div class="choice">D) Deadlock in all cases</div>
+</div>
+<div class="question-box"><p><strong>Q107.</strong> Reader-writer Message without cooperation: read() is synchronized and contains while(empty); busy loop. The problem is:</p><div class='calc-box'>public synchronized String read() {<br>&nbsp;&nbsp;while (empty);&nbsp;&nbsp;// spin, lock still held!<br>&nbsp;&nbsp;empty = true; return message;<br>}<br>public synchronized void write(String m) { /* can never enter */ }</div>
+<div class="choice">A) Reader releases the lock each iteration</div>
+<div class="choice">B) Reader holds the lock while spinning, so writer can never enter synchronized write() to fill the message — deadlock</div>
+<div class="choice">C) empty is volatile</div>
+<div class="choice">D) Writer overwrites too fast</div>
+</div>
+<div class="question-box"><p><strong>Q108.</strong> The broken reader-writer output shows messages like 'hello fcih' and 'mid next week' and then:</p>
+<div class="choice">A) Loops/hangs forever; 'Finished!' is never reached properly</div>
+<div class="choice">B) Throws DeadlockException</div>
+<div class="choice">C) Prints Finished! and exits cleanly</div>
+<div class="choice">D) Restarts the writer</div>
+</div>
+<div class="question-box"><p><strong>Q109.</strong> In Message, empty starts ___ , writer sets it ___ after writing, reader sets it ___ after reading:</p>
+<div class="choice">A) true … true … true</div>
+<div class="choice">B) false … false … false</div>
+<div class="choice">C) false … true … false</div>
+<div class="choice">D) true … false … true</div>
+</div>
+<div class="question-box"><p><strong>Q110.</strong> The solution adds wait() in read() when empty and notifyAll() in write(), and symmetrically wait/notify in write/read, so that:</p>
+<div class="choice">A) Both enter simultaneously</div>
+<div class="choice">B) Reader releases the lock while waiting; writer fills, notifies, reader reacquires and reads</div>
+<div class="choice">C) empty is removed</div>
+<div class="choice">D) Reader spins faster</div>
+</div>
+<div class="question-box"><p><strong>Q111.</strong> In the fixed Message, both read() and write() use wait()/notifyAll() coordination around the empty flag.</p>
+<div class="choice">A) <span class="tf-box">TRUE</span></div>
+<div class="choice">B) <span class="tf-box">FALSE</span></div>
+</div>
+<div class="question-box"><p><strong>Q112.</strong> Deadlock occurs when:</p>
+<div class="choice">A) Two or more threads wait forever for a lock/resource held by another of the threads</div>
+<div class="choice">B) The pool queue is full</div>
+<div class="choice">C) A thread finishes early</div>
+<div class="choice">D) One thread runs too fast</div>
+</div>
+<div class="question-box"><p><strong>Q113.</strong> A deadlocked application may:</p>
+<div class="choice">A) Print Finished!</div>
+<div class="choice">B) Speed up</div>
+<div class="choice">C) Stall or fail because deadlocked threads cannot progress</div>
+<div class="choice">D) Automatically recover by notifyAll()</div>
+</div>
+<div class="question-box"><p><strong>Q114.</strong> Deadlock is possible if thread_one acquires first_mutex and thread_two acquires second_mutex, then:</p><div class="svg-diagram-box"><div class="diagram-title">Resource-allocation graph: circular wait</div><svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Deadlock resource allocation graph"><rect x="0" y="0" width="640" height="240" fill="#F8FAFC" rx="8"/><defs><marker id="arrD" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#B45309"/></marker></defs><circle cx="110" cy="70" r="42" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/><text x="110" y="65" text-anchor="middle" font-family="Arial" font-size="13" fill="#0C4A6E" font-weight="bold">thread_one</text><text x="110" y="85" text-anchor="middle" font-family="Arial" font-size="11" fill="#0C4A6E">operation1()</text><circle cx="530" cy="170" r="42" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/><text x="530" y="165" text-anchor="middle" font-family="Arial" font-size="13" fill="#0C4A6E" font-weight="bold">thread_two</text><text x="530" y="185" text-anchor="middle" font-family="Arial" font-size="11" fill="#0C4A6E">operation2()</text><rect x="450" y="35" width="160" height="60" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="530" y="70" text-anchor="middle" font-family="Arial" font-size="13" fill="#92400E" font-weight="bold">first_mutex</text><rect x="30" y="145" width="160" height="60" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="110" y="180" text-anchor="middle" font-family="Arial" font-size="13" fill="#92400E" font-weight="bold">second_mutex</text><line x1="450" y1="60" x2="155" y2="65" stroke="#16A34A" stroke-width="2" marker-end="url(#arrD)"/><text x="300" y="50" text-anchor="middle" font-family="Arial" font-size="11" fill="#14532D">held by thread_one</text><line x1="145" y1="95" x2="110" y2="140" stroke="#B45309" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrD)"/><text x="205" y="125" font-family="Arial" font-size="11" fill="#92400E">waits for</text><line x1="190" y1="185" x2="483" y2="180" stroke="#16A34A" stroke-width="2" marker-end="url(#arrD)"/><text x="335" y="205" text-anchor="middle" font-family="Arial" font-size="11" fill="#14532D">held by thread_two</text><line x1="505" y1="135" x2="530" y2="100" stroke="#B45309" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrD)"/><text x="545" y="125" font-family="Arial" font-size="11" fill="#92400E">waits for</text></svg><div class="diagram-caption">Each thread holds one mutex and waits for the other: circular wait = deadlock.</div></div>
+<div class="choice">A) thread_one waits for second_mutex while thread_two waits for first_mutex</div>
+<div class="choice">B) Both acquire the same lock reentrantly</div>
+<div class="choice">C) One thread calls join()</div>
+<div class="choice">D) Both release their locks</div>
+</div>
+<div class="question-box"><p><strong>Q115.</strong> Which set lists the classic conditions that together make deadlock possible?</p>
+<div class="choice">A) Mutual exclusion, hold-and-wait, no preemption, circular wait</div>
+<div class="choice">B) Visibility, reordering, fairness, keep-alive</div>
+<div class="choice">C) Entry set, wait set, owner, notify</div>
+<div class="choice">D) Acquire, release, permits, queue</div>
+</div>
+<div class="question-box"><p><strong>Q116.</strong> ReentrantLock is described in Javadoc as:</p>
+<div class="choice">A) A semaphore with 3 permits</div>
+<div class="choice">B) A volatile variable</div>
+<div class="choice">C) A thread pool</div>
+<div class="choice">D) A mutual-exclusion lock similar to implicit synchronized locking, with extended features such as fairness</div>
+</div>
+<div class="question-box"><p><strong>Q117.</strong> Synchronized provides fair locks guaranteeing the longest-waiting thread goes next.</p>
+<div class="choice">A) <span class="tf-box">TRUE</span></div>
+<div class="choice">B) <span class="tf-box">FALSE</span></div>
+</div>
+<div class="question-box"><p><strong>Q118.</strong> With a fair ReentrantLock, the lock is obtained by:</p>
+<div class="choice">A) Any waiting thread arbitrarily</div>
+<div class="choice">B) The main thread always</div>
+<div class="choice">C) The newest thread</div>
+<div class="choice">D) The longest-waiting thread first</div>
+</div>
+<div class="question-box"><p><strong>Q119.</strong> ReentrantLock(boolean fair): passing false means:</p>
+<div class="choice">A) Only one thread may ever lock</div>
+<div class="choice">B) The lock becomes a semaphore</div>
+<div class="choice">C) The lock never works</div>
+<div class="choice">D) Any waiting thread may obtain the lock (no fairness guarantee)</div>
+</div>
+<div class="question-box"><p><strong>Q120.</strong> Threads T1, T2, T3 wait in that order for a fair ReentrantLock(true). When the owner unlocks, the lock is granted to:</p>
+<div class="choice">A) Any waiting thread, chosen arbitrarily</div>
+<div class="choice">B) T1, the longest-waiting thread</div>
+<div class="choice">C) T3, the newest thread</div>
+<div class="choice">D) The thread with highest priority guaranteed by synchronized</div>
+</div>
+<div class="question-box"><p><strong>Q121.</strong> Compared with synchronized (implicit lock/unlock), ReentrantLock requires:</p>
+<div class="choice">A) wait()/notify() instead</div>
+<div class="choice">B) Explicit lock() and unlock() calls by the programmer</div>
+<div class="choice">C) A thread pool</div>
+<div class="choice">D) No unlocking ever</div>
+</div>
+<div class="question-box"><p><strong>Q122.</strong> In the deadlock code, Thread thread_one = new Thread(obj::operation1); uses :: as:</p>
+<div class="choice">A) The method reference operator (lambda alternative: () -&gt; obj.operation1())</div>
+<div class="choice">B) A comment marker</div>
+<div class="choice">C) The scope-resolution operator for static fields only</div>
+<div class="choice">D) String concatenation</div>
+</div>
+<div class="question-box"><p><strong>Q123.</strong> Which change prevents the operation1/operation2 deadlock?</p>
+<div class="choice">A) Add Thread.sleep(900) between lock calls</div>
+<div class="choice">B) Acquire locks in the same global order in both operations</div>
+<div class="choice">C) Make the mutexes volatile</div>
+<div class="choice">D) Use notifyAll() instead of unlock()</div>
+</div>
+<div class="question-box"><p><strong>Q124.</strong> Trace the deadlock: T1 locks first, T2 locks second, T1 tries second, T2 tries first. Result:</p>
+<div class="choice">A) T1 proceeds because it started first</div>
+<div class="choice">B) Both block forever; neither unlocks (unlock code is unreachable)</div>
+<div class="choice">C) T2 is preempted and releases second</div>
+<div class="choice">D) JVM detects and kills one thread</div>
+</div>
+<div class="question-box"><p><strong>Q125.</strong> Three threads need locks A, B, C. To prevent deadlock by lock ordering, the correct rule is:</p>
+<div class="choice">A) Each thread acquires locks in a different order to spread contention</div>
+<div class="choice">B) All threads acquire locks in the same global order, e.g. always A then B then C</div>
+<div class="choice">C) Threads acquire the lock they need most first</div>
+<div class="choice">D) Use volatile on the lock variables</div>
+</div>
+<div class="question-box"><p><strong>Q126.</strong> Server programs (database/web servers) repeatedly execute requests from many clients, oriented around:</p>
+<div class="choice">A) Only GUI painting</div>
+<div class="choice">B) One very long task</div>
+<div class="choice">C) No tasks</div>
+<div class="choice">D) Processing a large number of short tasks</div>
+</div>
+<div class="question-box"><p><strong>Q127.</strong> Creating a new thread per request is disadvantageous because:</p>
+<div class="choice">A) Active threads consume system resources; too many can cause the JVM to run out of memory</div>
+<div class="choice">B) Requests become ordered</div>
+<div class="choice">C) Memory becomes strongly ordered</div>
+<div class="choice">D) Threads are too fast</div>
+</div>
+<div class="question-box"><p><strong>Q128.</strong> Limiting the number of threads is necessary because unbounded thread creation can exhaust system resources.</p>
+<div class="choice">A) <span class="tf-box">FALSE</span></div>
+<div class="choice">B) <span class="tf-box">TRUE</span></div>
+</div>
+<div class="question-box"><p><strong>Q129.</strong> A Java thread pool:</p>
+<div class="choice">A) Runs tasks without threads</div>
+<div class="choice">B) Reuses previously created threads to execute current tasks, solving thread-cycle overhead and resource thrashing</div>
+<div class="choice">C) Creates a new thread for every task and discards it</div>
+<div class="choice">D) Locks every object</div>
+</div>
+<div class="question-box"><p><strong>Q130.</strong> Because the pool thread already exists, submitting a task offers:</p>
+<div class="choice">A) Atomic updates</div>
+<div class="choice">B) Guaranteed fairness</div>
+<div class="choice">C) Better responsiveness — no thread-creation delay</div>
+<div class="choice">D) Deadlock freedom</div>
+</div>
+<div class="question-box"><p><strong>Q131.</strong> The Executor framework lets you focus on:</p>
+<div class="choice">A) Ticket booking</div>
+<div class="choice">B) The tasks to perform instead of thread mechanics, with lifecycle management</div>
+<div class="choice">C) Lock ordering</div>
+<div class="choice">D) Cache coherence</div>
+</div>
+<div class="question-box"><p><strong>Q132.</strong> In the Executor framework: Executor is ___ , ExecutorService is ___ , ThreadPoolExecutor ___:</p>
+<div class="choice">A) A semaphore … a monitor … is volatile</div>
+<div class="choice">B) An exception … an error … deadlocks</div>
+<div class="choice">C) An interface … a sub-interface of Executor … implements both</div>
+<div class="choice">D) A class … a lock … extends Thread</div>
+</div>
+<div class="question-box"><p><strong>Q133.</strong> To run work via an executor, you typically:</p>
+<div class="choice">A) Extend ExecutorService</div>
+<div class="choice">B) Implement Runnable and send/submit it to the executor</div>
+<div class="choice">C) Synchronize on the queue</div>
+<div class="choice">D) Call wait() on the pool</div>
+</div>
+<div class="question-box"><p><strong>Q134.</strong> ThreadPoolExecutor lets you set core and maximum pool size, and tasks run by the same worker thread are executed:</p>
+<div class="choice">A) In parallel with each other</div>
+<div class="choice">B) Sequentially, one after another</div>
+<div class="choice">C) Only after shutdown()</div>
+<div class="choice">D) In reverse submission order</div>
+</div>
+<div class="question-box"><p><strong>Q135.</strong> Pool size 3 with a task queue of 5 Runnable objects means:</p>
+<div class="choice">A) Tasks are discarded</div>
+<div class="choice">B) 5 threads execute 3 tasks</div>
+<div class="choice">C) 8 threads run at once</div>
+<div class="choice">D) 3 worker threads execute tasks while remaining runnables wait in the queue</div>
+</div>
+<div class="question-box"><p><strong>Q136.</strong> WorkerThread example: Executors.newFixedThreadPool(5) with 10 tasks, each sleeping 2000 ms. Initially:</p>
+<div class="choice">A) Tasks run in the main thread</div>
+<div class="choice">B) Only 1 starts</div>
+<div class="choice">C) All 10 start at once</div>
+<div class="choice">D) First 5 tasks start immediately on pool-1-thread-1…5; tasks 5–9 start as threads free up</div>
+</div>
+<div class="question-box"><p><strong>Q137.</strong> After submitting all WorkerThread tasks, main calls executor.shutdown() and loops while !executor.isTerminated(), then prints:</p>
+<div class="choice">A) Finished all threads</div>
+<div class="choice">B) Deadlock detected</div>
+<div class="choice">C) Count = 105820573</div>
+<div class="choice">D) ticketsAvailable = -1</div>
+</div>
+<div class="question-box"><p><strong>Q138.</strong> Output pattern 'pool-1-thread-2 (Start) message = 1 … (End)' shows:</p>
+<div class="choice">A) Tasks never end</div>
+<div class="choice">B) A new JVM per task</div>
+<div class="choice">C) Main thread executes tasks</div>
+<div class="choice">D) Pool threads are reused: same thread names start/end multiple messages over time</div>
+</div>
+<div class="question-box"><p><strong>Q139.</strong> Single Thread Executor (newSingleThreadExecutor) is useful when:</p><table style="width:100%;border-collapse:collapse;margin:10px 0;font-size:9.5pt"><tr><th style="border:1px solid #cbd5e1;background:#eff6ff;padding:7px;text-align:left">Executor</th><th style="border:1px solid #cbd5e1;background:#eff6ff;padding:7px;text-align:left">Threads</th><th style="border:1px solid #cbd5e1;background:#eff6ff;padding:7px;text-align:left">Best for</th></tr><tr><td style="border:1px solid #cbd5e1;padding:7px">Single</td><td style="border:1px solid #cbd5e1;padding:7px">1 worker</td><td style="border:1px solid #cbd5e1;padding:7px">Order of submission</td></tr><tr><td style="border:1px solid #cbd5e1;padding:7px">Fixed</td><td style="border:1px solid #cbd5e1;padding:7px">Fixed number, e.g. 3 or 5</td><td style="border:1px solid #cbd5e1;padding:7px">Limiting threads</td></tr><tr><td style="border:1px solid #cbd5e1;padding:7px">Cached</td><td style="border:1px solid #cbd5e1;padding:7px">Dynamic, keep-alive removes idle</td><td style="border:1px solid #cbd5e1;padding:7px">Short-lived async, unknown arrival</td></tr></table>
+<div class="choice">A) N threads must enter a section</div>
+<div class="choice">B) Maximum parallelism is needed</div>
+<div class="choice">C) Tasks must execute sequentially in order of submission on one worker thread</div>
+<div class="choice">D) Tasks are short-lived with unknown arrival</div>
+</div>
+<div class="question-box"><p><strong>Q140.</strong> Fixed Thread Pool Executor, e.g. newFixedThreadPool(3) with 5 tasks, is useful when:</p>
+<div class="choice">A) Idle threads must be removed by keep-alive</div>
+<div class="choice">B) Arrival rate is unknown and tasks are short-lived</div>
+<div class="choice">C) You want to limit the number of threads; 3 run, extra tasks queue</div>
+<div class="choice">D) Tasks must run one-by-one in submission order only</div>
+</div>
+<div class="question-box"><p><strong>Q141.</strong> newFixedThreadPool(3) receives 7 tasks that each take about 2 seconds. Ignoring overhead, all tasks finish in about:</p>
+<div class="choice">A) 2 seconds</div>
+<div class="choice">B) 4 seconds</div>
+<div class="choice">C) 6 seconds</div>
+<div class="choice">D) 14 seconds</div>
+</div>
+<div class="question-box"><p><strong>Q142.</strong> Cached Thread Pool Executor is suitable for:</p>
+<div class="choice">A) Exactly one worker thread</div>
+<div class="choice">B) Short-lived asynchronous tasks with no fixed arrival rate; pool adjusts dynamically</div>
+<div class="choice">C) Tasks needing submission order</div>
+<div class="choice">D) A fixed limit of 3 threads forever</div>
+</div>
+<div class="question-box"><p><strong>Q143.</strong> CachedThreadPool uses keep-alive time to:</p>
+<div class="choice">A) Kill running tasks</div>
+<div class="choice">B) Order waiting threads fairly</div>
+<div class="choice">C) Lock the pool</div>
+<div class="choice">D) Remove threads that have been idle for the specified keep-alive time</div>
+</div>
+<div class="section-divider">Answer Key — Lectures 8 and 9: Concurrency and Synchronization</div>
+<div class="answer-section"><p><strong>Q1</strong> | [B]</p><div class="answer-correct">From Slide 2: Threads running in parallel often share user data, which is why synchronization matters.</div><div class="answer-wrong">Why A / C / D are wrong: The other choices deny sharing or confuse per-thread state (stack/PC) with shared data.</div></div>
+<div class="answer-section"><p><strong>Q2</strong> | [B]</p><div class="answer-correct">From Slide 3: Independent: execution of one process does not affect others.</div><div class="answer-wrong">Why A / C / D are wrong: Sharing/waiting describe cooperating processes; processor count is irrelevant.</div></div>
+<div class="answer-section"><p><strong>Q3</strong> | [A]</p><div class="answer-correct">From Slide 3: Cooperating processes can affect/be affected by others, e.g. through shared data.</div><div class="answer-wrong">Why B / C / D are wrong: The distractors describe independence or properties no process automatically has.</div></div>
+<div class="answer-section"><p><strong>Q4</strong> | [B]</p><div class="answer-correct">From Slide 4: The lecture states cooperating processes share data through shared memory.</div><div class="answer-wrong">Why A is wrong: Message passing is not the mechanism stated here.</div></div>
+<div class="answer-section"><p><strong>Q5</strong> | [C]</p><div class="answer-correct">From Slide 4: Concurrent access to shared data may cause data inconsistency.</div><div class="answer-wrong">Why A / B / D are wrong: Concurrency alone guarantees none of the other outcomes; mechanisms are needed to ensure orderly execution.</div></div>
+<div class="answer-section"><p><strong>Q6</strong> | [B]</p><div class="answer-correct">From Slide 5: Runnable is an interface; a class implementing it describes the task a thread should do.</div><div class="answer-wrong">Why A / C / D are wrong: It is not itself a thread, lock, or semaphore.</div></div>
+<div class="answer-section"><p><strong>Q7</strong> | [B]</p><div class="answer-correct">From Slide 5: The Runnable interface requires implementing run().</div><div class="answer-wrong">Why A / C / D are wrong: start()/join() belong to Thread; notify() belongs to Object/monitor cooperation.</div></div>
+<div class="answer-section"><p><strong>Q8</strong> | [B]</p><div class="answer-correct">From Slide 6: Pass the Runnable to a Thread constructor, then call start() on the Thread.</div><div class="answer-wrong">Why A / C / D are wrong: A Runnable has no start(); Runnable is an interface and cannot be instantiated directly; run() takes no task argument.</div></div>
+<div class="answer-section"><p><strong>Q9</strong> | [B]</p><div class="answer-correct">From Slide 7: The object represents a task that can be executed by a thread; it is not itself a thread.</div><div class="answer-wrong">Why A is wrong: Treating the task as the thread confuses Runnable with Thread.</div></div>
+<div class="answer-section"><p><strong>Q10</strong> | [B]</p><div class="answer-correct">From Slide 8: Same Runnable shared by threads: run() executes concurrently and fields are shared.</div><div class="answer-wrong">Why A / C / D are wrong: No automatic copying, single-caller rule, or synchronization is provided.</div></div>
+<div class="answer-section"><p><strong>Q11</strong> | [A]</p><div class="answer-correct">From Slide 11: Race condition: final result depends on precise timing of accesses to shared data.</div><div class="answer-wrong">Why B / C / D are wrong: Timing-independence, single access, or read-only data would remove the race.</div></div>
+<div class="answer-section"><p><strong>Q12</strong> | [D]</p><div class="answer-correct">From Slide 11: Mutual exclusion over the critical section guards against races.</div><div class="answer-wrong">Why A / B / C are wrong: Speed, variable size, or never waiting do not protect shared data.</div></div>
+<div class="answer-section"><p><strong>Q13</strong> | [D]</p><div class="answer-correct">From Slide 11: The lecture names read-modify-write and check-then-act races.</div><div class="answer-wrong">Why A / B / C are wrong: The others are pipeline/CPU concepts, not these race types.</div></div>
+<div class="answer-section"><p><strong>Q14</strong> | [D]</p><div class="answer-correct">From Slides 11, 17-19: count++ reads, modifies, then writes back — a read-modify-write sequence that can interleave.</div><div class="answer-wrong">Why A / B / C are wrong: Check-then-act is the ticket pattern; deadlock/starvation are different problems.</div></div>
+<div class="answer-section"><p><strong>Q15</strong> | [B]</p><div class="answer-correct">From Slides 12-16: Threads check ticketsAvailable then act on that check — check-then-act.</div><div class="answer-wrong">Why A / C / D are wrong: The check becomes stale before the act; it is not a barrier or busy-wait example.</div></div>
+<div class="answer-section"><p><strong>Q16</strong> | [C]</p><div class="answer-correct">From Slides 12-14: One ticket, two passenger threads sharing one TicketBooking object.</div><div class="answer-wrong">Why A / B / D are wrong: Other numbers do not match the example's setup.</div></div>
+<div class="answer-section"><p><strong>Q17</strong> | [A]</p><div class="answer-correct">From Slides 12-16: Both threads can pass the ticketsAvailable &gt; 0 check before either decrements; the check-plus-act sequence must be made atomic by synchronization.</div><div class="answer-wrong">Why B / C / D are wrong: Speed and static do not cause it, and sleep() holds no lock — it only widens the race window.</div></div>
+<div class="answer-section"><p><strong>Q18</strong> | [D]</p><div class="answer-correct">From Slide 15: Both threads book the single ticket, decrementing twice from 1 to -1.</div><div class="answer-wrong">Why A / B / C are wrong: 0 would mean only one booking; 1 or 2 would mean no/wrong decrements.</div></div>
+<div class="answer-section"><p><strong>Q19</strong> | [C]</p><div class="answer-correct">From Slides 15-16: Both pass the check while the count is still 1, then both book and decrement.</div><div class="answer-wrong">Why A / B / D are wrong: They share one object; sleep holds no lock; volatile is not used and would not fix check-then-act anyway.</div></div>
+<div class="answer-section"><p><strong>Q20</strong> | [A]</p><div class="answer-correct">From Slides 16, 38: Volatile fixes visibility/reordering, not the non-atomic check-then-act sequence.</div><div class="answer-wrong">Why B is wrong: Visibility does not make check-plus-decrement atomic; synchronization/atomicity is needed.</div></div>
+<div class="answer-section"><p><strong>Q21</strong> | [B]</p><div class="answer-correct">From Slides 17-18: Each of threadA and threadB loops 1,000,000 times incrementing shared count.</div><div class="answer-wrong">Why A / C / D are wrong: Other loop counts are not the example's.</div></div>
+<div class="answer-section"><p><strong>Q22</strong> | [D]</p><div class="answer-correct">From Slides 17-19: 2 × 1,000,000 = 2,000,000 if no increments are lost.</div><div class="answer-wrong">Why A / B / C are wrong: Observed racy prints are below the correct total; 1,000,000 counts only one thread.</div></div>
+<div class="answer-section"><p><strong>Q23</strong> | [D]</p><div class="answer-correct">From Slide 19: Lost updates from interleaving make results nondeterministic and below 2,000,000.</div><div class="answer-wrong">Why A / B / C are wrong: Loop bounds are fixed; join() only waits; prints are real (racy) values.</div></div>
+<div class="answer-section"><p><strong>Q24</strong> | [A]</p><div class="answer-correct">From Slides 17-19: Both computed 5+1=6 from the same stale read, so one update is lost.</div><div class="answer-wrong">Why B / C / D are wrong: 7 would require B to read A's 6; 5 and 10 match no step in the trace.</div></div>
+<div class="answer-section"><p><strong>Q25</strong> | [A]</p><div class="answer-correct">From Slide 20: do { entry; critical; exit; remainder; } while(TRUE);</div><div class="answer-wrong">Why B / C / D are wrong: Only the first ordering matches the structure; the rest scramble entry/exit/remainder.</div></div>
+<div class="answer-section"><p><strong>Q26</strong> | [D]</p><div class="answer-correct">From Slide 20: Entry section requests entry; critical section does the shared work; exit releases; remainder is other work.</div><div class="answer-wrong">Why A / B / C are wrong: The distractors describe the critical, exit, and remainder sections respectively.</div></div>
+<div class="answer-section"><p><strong>Q27</strong> | [A]</p><div class="answer-correct">From Slide 20: The critical section accesses shared data; the remainder section is everything else.</div><div class="answer-wrong">Why B is wrong: Confusing remainder with critical section reverses the structure.</div></div>
+<div class="answer-section"><p><strong>Q28</strong> | [D]</p><div class="answer-correct">From Slide 21: Originally stopcount is a plain static boolean — that is the bug.</div><div class="answer-wrong">Why A / B / C are wrong: Volatile is the later fix; the other declarations never appear.</div></div>
+<div class="answer-section"><p><strong>Q29</strong> | [D]</p><div class="answer-correct">From Slides 21-23: counter() increments x until told to stop via stopcount, then reports x.</div><div class="answer-wrong">Why A / B / C are wrong: No decrement, 900 ms sleep, or ticket logic is in this example.</div></div>
+<div class="answer-section"><p><strong>Q30</strong> | [B]</p><div class="answer-correct">From Slide 22: After 100 ms main sets stopcount=true expecting the counter to stop and print.</div><div class="answer-wrong">Why A / C / D are wrong: notifyAll/executors belong to later topics; nothing decrements.</div></div>
+<div class="answer-section"><p><strong>Q31</strong> | [B]</p><div class="answer-correct">From Slides 24-25: Optimization hoists the invariant check: if false once, loop forever incrementing x.</div><div class="answer-wrong">Why A / C / D are wrong: The other transformations are not the described optimization.</div></div>
+<div class="answer-section"><p><strong>Q32</strong> | [D]</p><div class="answer-correct">From Slide 25: True branch: counter stopped when x=0 is displayed.</div><div class="answer-wrong">Why A / B / C are wrong: Looping forever is the false branch; the other values/mechanisms are unrelated.</div></div>
+<div class="answer-section"><p><strong>Q33</strong> | [A]</p><div class="answer-correct">From Slides 36-38: Volatile fixes visibility and reordering for the flag, so the loop observes stopcount=true and exits.</div><div class="answer-wrong">Why B / C / D are wrong: Volatile does not make compound x++ atomic, does not lock methods, and no interrupt is used.</div></div>
+<div class="answer-section"><p><strong>Q34</strong> | [B]</p><div class="answer-correct">From Slide 27: Uniprocessors could disable interrupts; code then runs without preemption.</div><div class="answer-wrong">Why A / C / D are wrong: More processors make it harder; pools/volatile are software-level topics.</div></div>
+<div class="answer-section"><p><strong>Q35</strong> | [B]</p><div class="answer-correct">From Slide 27: It is inefficient/inappropriate on multiprocessors — messages to all processors, etc.</div><div class="answer-wrong">Why A is wrong: The lecture presents it as a uniprocessor approach only.</div></div>
+<div class="answer-section"><p><strong>Q36</strong> | [D]</p><div class="answer-correct">From Slide 27: Hardware support: memory barriers, hardware instructions, atomic variables.</div><div class="answer-wrong">Why A / B / C are wrong: Semaphores/monitors/pools are software tools; volatile/join/notify are Java mechanisms.</div></div>
+<div class="answer-section"><p><strong>Q37</strong> | [C]</p><div class="answer-correct">From Slide 28: Memory model = the memory guarantees provided to programs.</div><div class="answer-wrong">Why A / B / D are wrong: Capacity, speed, and language choice are not the memory model.</div></div>
+<div class="answer-section"><p><strong>Q38</strong> | [C]</p><div class="answer-correct">From Slide 28: Strongly ordered: modification immediately visible to all.</div><div class="answer-wrong">Why A / B / D are wrong: Visibility to some before others is weakly ordered; never/reboot are false extremes.</div></div>
+<div class="answer-section"><p><strong>Q39</strong> | [B]</p><div class="answer-correct">From Slide 28: Weakly ordered allows delayed/non-uniform visibility.</div><div class="answer-wrong">Why A / C / D are wrong: Instant visibility is strongly ordered; sharing and interrupts are separate issues.</div></div>
+<div class="answer-section"><p><strong>Q40</strong> | [B]</p><div class="answer-correct">From Slide 29: Exactly the lecture's conclusion; hence memory barriers.</div><div class="answer-wrong">Why A is wrong: Assuming visibility would break on weakly ordered hardware.</div></div>
+<div class="answer-section"><p><strong>Q41</strong> | [C]</p><div class="answer-correct">From Slide 30: Barrier: prior loads/stores complete before later ones — forcing propagation/ordering.</div><div class="answer-wrong">Why A / B / D are wrong: It does not kill the program, remove threads, or permanently disable cache.</div></div>
+<div class="answer-section"><p><strong>Q42</strong> | [B]</p><div class="answer-correct">From Slide 31: Volatile solves visibility (multicore) and reordering.</div><div class="answer-wrong">Why A / C / D are wrong: Deadlock/fairness/exclusion need other tools; creation/pooling are unrelated.</div></div>
+<div class="answer-section"><p><strong>Q43</strong> | [A]</p><div class="answer-correct">From Slide 32: Volatile writes go directly to main memory; reads come from main memory.</div><div class="answer-wrong">Why B / C / D are wrong: Cache-only storage is the visibility problem volatile prevents.</div></div>
+<div class="answer-section"><p><strong>Q44</strong> | [D]</p><div class="answer-correct">From Slide 32: Volatile read refreshes other variables too — happens-before style guarantee.</div><div class="answer-wrong">Why A / B / C are wrong: It releases no locks, waits nowhere, creates no threads.</div></div>
+<div class="answer-section"><p><strong>Q45</strong> | [C]</p><div class="answer-correct">From Slides 33-34: Each CPU copies the shared object into its cache; updates may not be visible to the other.</div><div class="answer-wrong">Why A / B / D are wrong: Latest-value guarantee is what volatile/synchronization add.</div></div>
+<div class="answer-section"><p><strong>Q46</strong> | [D]</p><div class="answer-correct">From Slide 34: The other CPU still holds the old copy count=1 — the visibility problem.</div><div class="answer-wrong">Why A / B / C are wrong: Reading 2 would mean visibility worked; 0/-1 appear nowhere in the diagram.</div></div>
+<div class="answer-section"><p><strong>Q47</strong> | [B]</p><div class="answer-correct">From Slide 35: Volatile accesses cannot be reordered — the reordering guarantee.</div><div class="answer-wrong">Why A is wrong: Reordering volatile accesses would defeat the stopcount fix.</div></div>
+<div class="answer-section"><p><strong>Q48</strong> | [C]</p><div class="answer-correct">From Slide 35: Prior writes become visible to the reader of the volatile variable.</div><div class="answer-wrong">Why A / B / D are wrong: They are published, not discarded or reversed.</div></div>
+<div class="answer-section"><p><strong>Q49</strong> | [B]</p><div class="answer-correct">From Slide 38: Volatile does not solve race conditions; count++ in two caches still loses updates.</div><div class="answer-wrong">Why A is wrong: Visibility ≠ atomicity; synchronized/atomic variables are needed.</div></div>
+<div class="answer-section"><p><strong>Q50</strong> | [A]</p><div class="answer-correct">From Slide 38: Each thread reads, increments in its cache/register, writes back — interleaving loses updates.</div><div class="answer-wrong">Why B / C / D are wrong: It is not atomic, blocked, or restricted to synchronized blocks.</div></div>
+<div class="answer-section"><p><strong>Q51</strong> | [C]</p><div class="answer-correct">From Slides 38-39: Synchronized block guarantees mutual exclusion; atomic variables give atomic updates.</div><div class="answer-wrong">Why A / B / D are wrong: Sleep/threads/extra volatiles do not make the update atomic.</div></div>
+<div class="answer-section"><p><strong>Q52</strong> | [A]</p><div class="answer-correct">From Slides 31, 38: Volatile solves visibility and reordering; it does not solve race conditions on compound actions.</div><div class="answer-wrong">Why B / C / D are wrong: Exclusion/atomicity need synchronization or atomic variables; fairness is a lock property.</div></div>
+<div class="answer-section"><p><strong>Q53</strong> | [B]</p><div class="answer-correct">From Slide 39: CAS instructions are building blocks for atomic variables and other synchronization tools.</div><div class="answer-wrong">Why A / C / D are wrong: The others are not the named building block.</div></div>
+<div class="answer-section"><p><strong>Q54</strong> | [B]</p><div class="answer-correct">From Slide 39: Atomic variables provide uninterruptible updates.</div><div class="answer-wrong">Why A / C / D are wrong: Fairness, pooling, and deadlock detection are separate features.</div></div>
+<div class="answer-section"><p><strong>Q55</strong> | [A]</p><div class="answer-correct">From Slide 40: Unprotected val++ loses updates; example output 1550896.</div><div class="answer-wrong">Why B / C / D are wrong: Exactly 4,000,000 is the atomic/synchronized result.</div></div>
+<div class="answer-section"><p><strong>Q56</strong> | [B]</p><div class="answer-correct">From Slide 41: getAndSet spin lock serializes increments; output 4000000.</div><div class="answer-wrong">Why A / C / D are wrong: 1550896 is the unprotected result; 2,000,000 is the 2-thread total.</div></div>
+<div class="answer-section"><p><strong>Q57</strong> | [B]</p><div class="answer-correct">From Slide 41: getAndSet(true) returning false means the lock was free; true means spin/retry.</div><div class="answer-wrong">Why A / C / D are wrong: wait()/interrupts/join are not this mechanism.</div></div>
+<div class="answer-section"><p><strong>Q58</strong> | [B]</p><div class="answer-correct">From Slide 42: addAndGet atomically adds and returns; total exactly 4000000.</div><div class="answer-wrong">Why A / C / D are wrong: ~1.55M is the racy plain result.</div></div>
+<div class="answer-section"><p><strong>Q59</strong> | [D]</p><div class="answer-correct">From Slide 43: CAS lock serializes updates; output 4000000.</div><div class="answer-wrong">Why A / B / C are wrong: The other numbers are racy outputs from plain/static/violate examples.</div></div>
+<div class="answer-section"><p><strong>Q60</strong> | [D]</p><div class="answer-correct">From Slide 43: CAS: if current == expected (0), set to 1 atomically — lock acquired.</div><div class="answer-wrong">Why A / B / C are wrong: If already 1, CAS fails and the thread retries; notify/sleep play no role.</div></div>
+<div class="answer-section"><p><strong>Q61</strong> | [B]</p><div class="answer-correct">From Slides 39, 43: Compare-and-swap is atomic: only the first thread changes 0 to 1; the second observes the new value and fails to acquire.</div><div class="answer-wrong">Why A / C / D are wrong: Atomicity prevents both succeeding; the value is set to 1, never incremented to 2.</div></div>
+<div class="answer-section"><p><strong>Q62</strong> | [A]</p><div class="answer-correct">From Slides 40-43: join() waits for thread completion so the printed total is final.</div><div class="answer-wrong">Why B / C / D are wrong: start() starts; locks/atomics protect; notify wakes.</div></div>
+<div class="answer-section"><p><strong>Q63</strong> | [A]</p><div class="answer-correct">From Slide 44: OS designers built semaphore APIs because earlier solutions were complicated/inaccessible.</div><div class="answer-wrong">Why B / C / D are wrong: Speed/Java-only/hardware do not match the motivation.</div></div>
+<div class="answer-section"><p><strong>Q64</strong> | [A]</p><div class="answer-correct">From Slides 46-47: Permits = 3, so up to 3 of the 4 threads enter; the 4th waits.</div><div class="answer-wrong">Why B / C / D are wrong: 1 is a mutex/binary semaphore; 4/unlimited ignore the permit count.</div></div>
+<div class="answer-section"><p><strong>Q65</strong> | [C]</p><div class="answer-correct">From Slide 46: sem.acquire() before the section, sem.release() after.</div><div class="answer-wrong">Why A / B / D are wrong: wait/notify are monitor methods; lock/unlock are ReentrantLock; start/join are Thread methods.</div></div>
+<div class="answer-section"><p><strong>Q66</strong> | [C]</p><div class="answer-correct">From Slides 46-47: 4 threads × 5 increments = 20, all counted because entry is controlled.</div><div class="answer-wrong">Why A / B / D are wrong: 15 counts only 3 threads; 5 counts one; 4,000,000 is the atomic counter.</div></div>
+<div class="answer-section"><p><strong>Q67</strong> | [C]</p><div class="answer-correct">From Slide 47: Three concurrent entrants interleave; final val still reaches 20.</div><div class="answer-wrong">Why A / B / D are wrong: Interleaving here is expected with 3 permits, not a failure.</div></div>
+<div class="answer-section"><p><strong>Q68</strong> | [B]</p><div class="answer-correct">From Slides 44-47: One permit = one entrant at a time, like a mutex.</div><div class="answer-wrong">Why A is wrong: More permits allow more concurrent entrants.</div></div>
+<div class="answer-section"><p><strong>Q69</strong> | [B]</p><div class="answer-correct">From Slides 44, 46-47: The semaphore starts with 2 permits, so two threads acquire and enter; the rest wait until a release() returns a permit.</div><div class="answer-wrong">Why A / C / D are wrong: Permits, not thread count, limit entry; Semaphore(2) is not a binary lock.</div></div>
+<div class="answer-section"><p><strong>Q70</strong> | [A]</p><div class="answer-correct">From Slide 44: A semaphore is a synchronization tool that does not require busy waiting; acquire() takes a permit and release() returns one.</div><div class="answer-wrong">Why B / C / D are wrong: Threads do block when permits run out; permits are counted, not owned like a monitor; entry is limited by permits.</div></div>
+<div class="answer-section"><p><strong>Q71</strong> | [D]</p><div class="answer-correct">From Slide 48: Monitors control access; one thread at a time in the critical section.</div><div class="answer-wrong">Why A / B / C are wrong: The other monitoring senses are unrelated.</div></div>
+<div class="answer-section"><p><strong>Q72</strong> | [B]</p><div class="answer-correct">From Slide 49: Every object has a single associated monitor lock.</div><div class="answer-wrong">Why A / C / D are wrong: Locks are per-object, not per-method; volatile/semaphore are different tools.</div></div>
+<div class="answer-section"><p><strong>Q73</strong> | [B]</p><div class="answer-correct">From Slide 49: Instance monitor protects instance state; static/class monitor protects class state.</div><div class="answer-wrong">Why A / C / D are wrong: Class monitor is for static; variables do not each get monitors.</div></div>
+<div class="answer-section"><p><strong>Q74</strong> | [A]</p><div class="answer-correct">From Slides 49, 67-69: Static → Class object lock; instance → this object's lock.</div><div class="answer-wrong">Why B is wrong: Mixing them up explains the static-count race.</div></div>
+<div class="answer-section"><p><strong>Q75</strong> | [B]</p><div class="answer-correct">From Slide 50: Wait set coordinates threads waiting via wait(); entry set holds threads competing to enter.</div><div class="answer-wrong">Why A / C / D are wrong: Owner is inside; finished threads/pool tasks are not in the wait set.</div></div>
+<div class="answer-section"><p><strong>Q76</strong> | [B]</p><div class="answer-correct">From Slide 51: Free monitor + empty entry set → arriving thread becomes owner.</div><div class="answer-wrong">Why A / C / D are wrong: wait() is for conditions inside; no exception occurs.</div></div>
+<div class="answer-section"><p><strong>Q77</strong> | [C]</p><div class="answer-correct">From Slide 52: Owner exit triggers competition; exactly one thread wins ownership.</div><div class="answer-wrong">Why A / B / D are wrong: No automatic priority for newcomers; exactly one winner preserves exclusion.</div></div>
+<div class="answer-section"><p><strong>Q78</strong> | [D]</p><div class="answer-correct">From Slide 53: Cooperation: e.g. reader needs buffer filled; writer fills it.</div><div class="answer-wrong">Why A / B / C are wrong: No sharing/single thread/read-only needs no cooperation.</div></div>
+<div class="answer-section"><p><strong>Q79</strong> | [A]</p><div class="answer-correct">From Slide 54: Reader/writer alternate via cooperation: fill → read → fill…</div><div class="answer-wrong">Why B / C / D are wrong: Roles are separate; reader must wait when empty; ownership passes.</div></div>
+<div class="answer-section"><p><strong>Q80</strong> | [C]</p><div class="answer-correct">From Slide 54: Signal and Continue: signaler continues, waiter reacquires later.</div><div class="answer-wrong">Why A / B / D are wrong: Immediate handover is the other form; busy waiting/interrupts are not monitor cooperation.</div></div>
+<div class="answer-section"><p><strong>Q81</strong> | [A]</p><div class="answer-correct">From Slides 48, 53-54: Mutual exclusion prevents interference; cooperation lets threads work together, e.g. a reader waits until the buffer is not empty.</div><div class="answer-wrong">Why B / C / D are wrong: With no sharing or one thread there is nothing to coordinate; volatile alone does not make a thread wait for a state.</div></div>
+<div class="answer-section"><p><strong>Q82</strong> | [D]</p><div class="answer-correct">From Slide 56: Method / block / static synchronization.</div><div class="answer-wrong">Why A / B / C are wrong: The others are related tools/methods, not the three ways listed.</div></div>
+<div class="answer-section"><p><strong>Q83</strong> | [A]</p><div class="answer-correct">From Slide 56: Lock holder proceeds; others wait for release.</div><div class="answer-wrong">Why B / C / D are wrong: Entering anyway or inventing locks breaks exclusion.</div></div>
+<div class="answer-section"><p><strong>Q84</strong> | [D]</p><div class="answer-correct">From Slides 57-58: Synchronized method locks the object; released when the method completes.</div><div class="answer-wrong">Why A / B / C are wrong: Scope is the object and duration is the call.</div></div>
+<div class="answer-section"><p><strong>Q85</strong> | [C]</p><div class="answer-correct">From Slide 58: Access modifier, then synchronized, then return type and name.</div><div class="answer-wrong">Why A / B / D are wrong: Keyword order in the distractors is invalid Java.</div></div>
+<div class="answer-section"><p><strong>Q86</strong> | [B]</p><div class="answer-correct">From Slides 59-63: Without synchronization, read-modify-write increments interleave and lose updates, so the total is nondeterministic and below 2,000,000; synchronized increment() fixes it.</div><div class="answer-wrong">Why A / C / D are wrong: Exactly 2,000,000 needs synchronization; 1,000,000 counts one thread only; 4,000,000 would need four million increments.</div></div>
+<div class="answer-section"><p><strong>Q87</strong> | [A]</p><div class="answer-correct">From Slide 62: Synchronized increment serializes updates → exactly 2,000,000.</div><div class="answer-wrong">Why B / C / D are wrong: 1,171,846 is the unsynchronized result.</div></div>
+<div class="answer-section"><p><strong>Q88</strong> | [D]</p><div class="answer-correct">From Slide 63: Each object has its own lock and count; each reaches 2,000,000 correctly.</div><div class="answer-wrong">Why A / B / C are wrong: Separate objects do not share count or lock — and that is fine here.</div></div>
+<div class="answer-section"><p><strong>Q89</strong> | [B]</p><div class="answer-correct">From Slides 63, 67: Different objects = different locks; threads can enter both simultaneously.</div><div class="answer-wrong">Why A is wrong: Exclusion only holds for the same lock object — the static-count trap.</div></div>
+<div class="answer-section"><p><strong>Q90</strong> | [C]</p><div class="answer-correct">From Slides 49, 56-58, 64, 67: Instance methods and synchronized(obj1) use obj1 monitor, so T4 waits; obj2 has its own monitor and static synchronized uses the class monitor.</div><div class="answer-wrong">Why A / B / D are wrong: Different objects and the class monitor are different locks, so those threads are not excluded by obj1.</div></div>
+<div class="answer-section"><p><strong>Q91</strong> | [B]</p><div class="answer-correct">From Slide 64: Block synchronizes a few lines; takes an object parameter whose lock is used.</div><div class="answer-wrong">Why A / C / D are wrong: It still locks; it is not static-only and gives no fairness.</div></div>
+<div class="answer-section"><p><strong>Q92</strong> | [A]</p><div class="answer-correct">From Slides 64-66: synchronized(this) uses this object's monitor.</div><div class="answer-wrong">Why B / C / D are wrong: Class lock would be synchronized(ClassName.class); no new lock is created.</div></div>
+<div class="answer-section"><p><strong>Q93</strong> | [A]</p><div class="answer-correct">From Slides 65-66: Block version also reaches exactly 2,000,000.</div><div class="answer-wrong">Why B / C / D are wrong: The other numbers are racy outputs from other examples.</div></div>
+<div class="answer-section"><p><strong>Q94</strong> | [C]</p><div class="answer-correct">From Slide 68: Different object locks do not protect shared static count; output 3593665 < 4,000,000.</div><div class="answer-wrong">Why A / B / D are wrong: 4,000,000 requires the class lock; 2,000,000 is per-object instance case.</div></div>
+<div class="answer-section"><p><strong>Q95</strong> | [D]</p><div class="answer-correct">From Slide 69: Class lock serializes all objects' updates → 4,000,000.</div><div class="answer-wrong">Why A / B / C are wrong: 3,593,665 is the broken non-static version.</div></div>
+<div class="answer-section"><p><strong>Q96</strong> | [D]</p><div class="answer-correct">From Slide 70: Enter = refresh; exit = commit to main memory, similar to volatile.</div><div class="answer-wrong">Why A / B / C are wrong: Nothing is discarded; wait/notify are cooperation, not visibility.</div></div>
+<div class="answer-section"><p><strong>Q97</strong> | [A]</p><div class="answer-correct">From Slide 70: Exit commits to main memory; next entrant refreshes — like volatile publication.</div><div class="answer-wrong">Why B is wrong: Without synchronization/volatile, stale cache copies could be seen.</div></div>
+<div class="answer-section"><p><strong>Q98</strong> | [D]</p><div class="answer-correct">From Slide 71: Reordering restrictions apply around synchronized blocks.</div><div class="answer-wrong">Why A / B / C are wrong: Restrictions are general, not static/main-only.</div></div>
+<div class="answer-section"><p><strong>Q99</strong> | [B]</p><div class="answer-correct">From Slide 72: Limitations: single entrant, no ordering guarantee, fairness is DIY; Semaphore allows N.</div><div class="answer-wrong">Why A / C / D are wrong: Unlimited/fair-first are false; wait() is designed for monitors.</div></div>
+<div class="answer-section"><p><strong>Q100</strong> | [B]</p><div class="answer-correct">From Slides 64-66, 70: A synchronized block protects only the enclosed lines and gives visibility guarantees on entry/exit of that block; unprotected accesses outside can still race.</div><div class="answer-wrong">Why A / C / D are wrong: Partial synchronization does not protect outside code; int reads do not fix stale visibility; nothing blocks forever.</div></div>
+<div class="answer-section"><p><strong>Q101</strong> | [B]</p><div class="answer-correct">From Slide 74: wait(): must own monitor; waits for notify/notifyAll on same object.</div><div class="answer-wrong">Why A / C / D are wrong: Sleep/pool/join are different mechanisms.</div></div>
+<div class="answer-section"><p><strong>Q102</strong> | [B]</p><div class="answer-correct">From Slides 54, 74: wait() releases ownership so another thread can enter and change the condition.</div><div class="answer-wrong">Why A is wrong: Holding the lock while waiting would deadlock cooperation.</div></div>
+<div class="answer-section"><p><strong>Q103</strong> | [C]</p><div class="answer-correct">From Slide 75: notify() wakes one arbitrary waiter on this monitor.</div><div class="answer-wrong">Why A / B / D are wrong: All = notifyAll(); no fairness guarantee; scope is this object.</div></div>
+<div class="answer-section"><p><strong>Q104</strong> | [C]</p><div class="answer-correct">From Slide 76: notifyAll wakes all waiters; they compete to reacquire once lock is released.</div><div class="answer-wrong">Why A / B / D are wrong: They do not all enter at once — exclusion still holds.</div></div>
+<div class="answer-section"><p><strong>Q105</strong> | [A]</p><div class="answer-correct">From Slides 54, 75-76: Signal and Continue: notifier keeps ownership until it exits/releases; waiter then competes.</div><div class="answer-wrong">Why B is wrong: Immediate handover would be Signal and Wait, not Java's form.</div></div>
+<div class="answer-section"><p><strong>Q106</strong> | [B]</p><div class="answer-correct">From Slides 74-76: The current thread must own the object monitor to call wait(), notify(), or notifyAll(); otherwise Java throws IllegalMonitorStateException.</div><div class="answer-wrong">Why A / C / D are wrong: Ownership is a precondition, not acquired automatically; the error is an exception, not guaranteed deadlock.</div></div>
+<div class="answer-section"><p><strong>Q107</strong> | [B]</p><div class="answer-correct">From Slides 77-80: Busy loop inside synchronized read() never releases lock; writer blocked forever.</div><div class="answer-wrong">Why A / C / D are wrong: No overwriting/volatile/release happens — that is the bug.</div></div>
+<div class="answer-section"><p><strong>Q108</strong> | [A]</p><div class="answer-correct">From Slide 80: After available messages are consumed, reader spins holding lock; program hangs.</div><div class="answer-wrong">Why B / C / D are wrong: Clean finish is the fixed version; Java throws no DeadlockException.</div></div>
+<div class="answer-section"><p><strong>Q109</strong> | [D]</p><div class="answer-correct">From Slides 77, 82: empty=true initially; write → empty=false; read → empty=true.</div><div class="answer-wrong">Why A / B / C are wrong: Other transitions break the hand-off logic.</div></div>
+<div class="answer-section"><p><strong>Q110</strong> | [B]</p><div class="answer-correct">From Slides 81-82: wait() releases monitor; notifyAll() wakes partner; hand-off proceeds, Finished! prints.</div><div class="answer-wrong">Why A / C / D are wrong: Spinning/simultaneous entry/removing flag are the opposite of the fix.</div></div>
+<div class="answer-section"><p><strong>Q111</strong> | [A]</p><div class="answer-correct">From Slide 82: Reader waits when empty, writer waits when full; each notifies after changing state.</div><div class="answer-wrong">Why B is wrong: One-sided notification would leave the partner stuck.</div></div>
+<div class="answer-section"><p><strong>Q112</strong> | [A]</p><div class="answer-correct">From Slide 83: Circular waiting forever; application may stall or fail.</div><div class="answer-wrong">Why B / C / D are wrong: Speed/early finish/full queue are not deadlock.</div></div>
+<div class="answer-section"><p><strong>Q113</strong> | [C]</p><div class="answer-correct">From Slide 83: Deadlocked threads cannot progress — stall/fail.</div><div class="answer-wrong">Why A / B / D are wrong: No automatic recovery is provided.</div></div>
+<div class="answer-section"><p><strong>Q114</strong> | [A]</p><div class="answer-correct">From Slide 84: Opposite acquisition order creates circular wait.</div><div class="answer-wrong">Why B / C / D are wrong: Release/join/reentrancy would avoid, not cause, this deadlock.</div></div>
+<div class="answer-section"><p><strong>Q115</strong> | [A]</p><div class="answer-correct">From Slides 83-85: In the example each thread holds one mutex (mutual exclusion, hold-and-wait, no forced release) and waits for the other, forming circular wait.</div><div class="answer-wrong">Why B / C / D are wrong: Those list volatile, monitor, and semaphore concepts, not deadlock conditions.</div></div>
+<div class="answer-section"><p><strong>Q116</strong> | [D]</p><div class="answer-correct">From Slide 86: ReentrantLock ≈ synchronized mutual exclusion plus extended features (fairness).</div><div class="answer-wrong">Why A / B / C are wrong: Permits/pool/volatile describe other tools.</div></div>
+<div class="answer-section"><p><strong>Q117</strong> | [B]</p><div class="answer-correct">From Slide 86: Synchronized does NOT provide fair locks; ReentrantLock can.</div><div class="answer-wrong">Why A is wrong: Fairness is the extended feature motivating ReentrantLock.</div></div>
+<div class="answer-section"><p><strong>Q118</strong> | [D]</p><div class="answer-correct">From Slide 87: Fair = longest-waiting first.</div><div class="answer-wrong">Why A / B / C are wrong: Arbitrary choice is unfair (false) mode.</div></div>
+<div class="answer-section"><p><strong>Q119</strong> | [D]</p><div class="answer-correct">From Slide 87: false = unfair; true = fair (longest-waiting first).</div><div class="answer-wrong">Why A / B / C are wrong: Unfair locks still work and exclude; they just do not order waiters.</div></div>
+<div class="answer-section"><p><strong>Q120</strong> | [B]</p><div class="answer-correct">From Slides 86-87: With fairness true, the longest-waiting thread obtains the lock first; synchronized provides no such fairness.</div><div class="answer-wrong">Why A / C / D are wrong: Arbitrary choice is the unfair case; newest-first and priority guarantees are not provided.</div></div>
+<div class="answer-section"><p><strong>Q121</strong> | [B]</p><div class="answer-correct">From Slides 86-90: Explicit lock()/unlock() in code, e.g. first_mutex.lock().</div><div class="answer-wrong">Why A / C / D are wrong: Forgetting unlock is a bug; wait/notify/pool are separate.</div></div>
+<div class="answer-section"><p><strong>Q122</strong> | [A]</p><div class="answer-correct">From Slide 88: :: is method reference; equivalent lambda () -> obj.operation1().</div><div class="answer-wrong">Why B / C / D are wrong: It is not C++ scope resolution, comment, or concatenation here.</div></div>
+<div class="answer-section"><p><strong>Q123</strong> | [B]</p><div class="answer-correct">From Slides 84, 89-90: Consistent lock ordering breaks circular wait.</div><div class="answer-wrong">Why A / C / D are wrong: Sleep only changes timing; volatile/notifyAll do not fix lock ordering.</div></div>
+<div class="answer-section"><p><strong>Q124</strong> | [B]</p><div class="answer-correct">From Slides 89-90: Circular wait: each holds one, waits for the other, forever.</div><div class="answer-wrong">Why A / C / D are wrong: No priority, forced release, or JVM deadlock-killing occurs.</div></div>
+<div class="answer-section"><p><strong>Q125</strong> | [B]</p><div class="answer-correct">From Slides 83-85, 88-90: Deadlock came from opposite acquisition order; a single global order breaks circular wait.</div><div class="answer-wrong">Why A / C / D are wrong: Different orders create the cycle; need-based order is still inconsistent; volatile does not order lock acquisition.</div></div>
+<div class="answer-section"><p><strong>Q126</strong> | [D]</p><div class="answer-correct">From Slide 91: Many short tasks — the thread-pool motivation.</div><div class="answer-wrong">Why A / B / C are wrong: One long/no/GUI tasks do not motivate pooling.</div></div>
+<div class="answer-section"><p><strong>Q127</strong> | [A]</p><div class="answer-correct">From Slides 91-92: Resource consumption / out-of-memory risk necessitates limiting threads.</div><div class="answer-wrong">Why B / C / D are wrong: Speed/ordering/memory-model are not the stated disadvantages.</div></div>
+<div class="answer-section"><p><strong>Q128</strong> | [B]</p><div class="answer-correct">From Slide 92: Hence thread pools with bounded size.</div><div class="answer-wrong">Why A is wrong: Unbounded creation is exactly the problem.</div></div>
+<div class="answer-section"><p><strong>Q129</strong> | [B]</p><div class="answer-correct">From Slide 93: Reuse of existing threads; responsiveness improves since thread already exists.</div><div class="answer-wrong">Why A / C / D are wrong: New-per-task is the anti-pattern; tasks still run on threads.</div></div>
+<div class="answer-section"><p><strong>Q130</strong> | [C]</p><div class="answer-correct">From Slide 93: Existing thread → task starts without creation overhead.</div><div class="answer-wrong">Why A / B / D are wrong: Fairness/deadlock/atomicity are not pool guarantees.</div></div>
+<div class="answer-section"><p><strong>Q131</strong> | [B]</p><div class="answer-correct">From Slide 94: Focus on tasks, not mechanics; ExecutorService manages lifecycle.</div><div class="answer-wrong">Why A / C / D are wrong: Other topics are unrelated to Executor's purpose.</div></div>
+<div class="answer-section"><p><strong>Q132</strong> | [C]</p><div class="answer-correct">From Slide 94: Executor interface; ExecutorService sub-interface; ThreadPoolExecutor implements both.</div><div class="answer-wrong">Why A / B / D are wrong: Other type relationships are invented.</div></div>
+<div class="answer-section"><p><strong>Q133</strong> | [B]</p><div class="answer-correct">From Slide 94: Implement Runnable, send to executor; runnables of one thread execute sequentially.</div><div class="answer-wrong">Why A / C / D are wrong: You do not extend the service or wait/synchronize on it.</div></div>
+<div class="answer-section"><p><strong>Q134</strong> | [B]</p><div class="answer-correct">From Slide 94: ExecutorService manages pool lifecycle; ThreadPoolExecutor sets core/maximum size; runnables run by a particular thread execute sequentially.</div><div class="answer-wrong">Why A / C / D are wrong: One worker runs one task at a time; tasks run before shutdown and are not reversed.</div></div>
+<div class="answer-section"><p><strong>Q135</strong> | [D]</p><div class="answer-correct">From Slide 95: 3 threads + queue of 5 waiting runnables.</div><div class="answer-wrong">Why A / B / C are wrong: Numbers are not swapped or added into threads.</div></div>
+<div class="answer-section"><p><strong>Q136</strong> | [D]</p><div class="answer-correct">From Slides 96-98: Pool of 5, 10 tasks: 5 run, 5 queue, then run as workers finish (~2 s each).</div><div class="answer-wrong">Why A / B / C are wrong: Pool size caps concurrency at 5.</div></div>
+<div class="answer-section"><p><strong>Q137</strong> | [A]</p><div class="answer-correct">From Slide 97: shutdown + isTerminated wait → 'Finished all threads'.</div><div class="answer-wrong">Why B / C / D are wrong: Other outputs belong to ticket/reordering/deadlock examples.</div></div>
+<div class="answer-section"><p><strong>Q138</strong> | [D]</p><div class="answer-correct">From Slide 98: Thread names repeat across messages — reuse in action.</div><div class="answer-wrong">Why A / B / C are wrong: No new JVM; workers, not main, run tasks; End lines appear.</div></div>
+<div class="answer-section"><p><strong>Q139</strong> | [C]</p><div class="answer-correct">From Slide 99: One worker, submission order guaranteed.</div><div class="answer-wrong">Why A / B / D are wrong: Parallelism/cached/N-entrants describe other executors/semaphore.</div></div>
+<div class="answer-section"><p><strong>Q140</strong> | [C]</p><div class="answer-correct">From Slide 100: Fixed pool caps threads at 3; 5 tasks → 3 running, 2 queued.</div><div class="answer-wrong">Why A / B / D are wrong: Single-order = single executor; unknown arrival/keep-alive = cached.</div></div>
+<div class="answer-section"><p><strong>Q141</strong> | [C]</p><div class="answer-correct">From Slides 95, 100: Three tasks run at once, so 7 tasks need ceil(7/3)=3 batches; 3 × 2 s ≈ 6 s.</div><div class="answer-wrong">Why A / B / D are wrong: 2 s assumes 7 workers; 4 s is only two batches (6 tasks); 14 s assumes one worker.</div></div>
+<div class="answer-section"><p><strong>Q142</strong> | [B]</p><div class="answer-correct">From Slides 101-102: Cached: short-lived async, unknown arrival, dynamic sizing.</div><div class="answer-wrong">Why A / C / D are wrong: One/fixed/order describe single/fixed executors.</div></div>
+<div class="answer-section"><p><strong>Q143</strong> | [D]</p><div class="answer-correct">From Slide 102: Idle threads past keep-alive are removed from the pool.</div><div class="answer-wrong">Why A / B / C are wrong: Running tasks are not killed; fairness/locking are unrelated.</div></div>
+<style>
+.choice{cursor:pointer}
+.choice.picked-correct{background:#dcfce7!important;border:1px solid #22c55e;color:#14532d;font-weight:700}
+.choice.picked-wrong{background:#fef2f2!important;border:1px solid #ef4444;color:#7f1d1d;font-weight:700}
+.choice.reveal-correct{background:#dcfce7!important;border:1px dashed #22c55e;color:#14532d}
+.explain-box{display:none;margin-top:10px;background:#f0fdf4;border:1px solid #86efac;border-radius:6px;padding:10px 14px;font-size:10pt}
+.explain-box.show{display:block}
+.explain-box .verdict{font-weight:800;margin-bottom:6px}
+.diff-badge{display:inline-block;padding:1px 10px;border-radius:999px;font-size:8.5pt;font-weight:700;margin-inline-start:8px;vertical-align:middle}
+.diff-easy{background:#dcfce7;color:#14532d}.diff-med{background:#fef3c7;color:#92400e}.diff-hard{background:#fee2e2;color:#7f1d1d}
+#score-bar{position:fixed;top:0;left:0;right:0;z-index:999;background:#0f172a;color:#f8fafc;text-align:center;padding:8px;font-family:'Segoe UI',Arial,sans-serif;font-size:14px}
+#score-bar button{margin-inline-start:10px;padding:3px 12px;border-radius:6px;border:0;background:#3b82f6;color:#fff;cursor:pointer}
+@media print{#score-bar{display:none}.explain-box{display:block}}
+</style>
+<script>
+(function(){
+  var sections=[].slice.call(document.querySelectorAll('.answer-section'));
+  var answers=sections.map(function(s){
+    var m=s.textContent.match(/Q\s*\d+\s*\|\s*\[?([A-D])\]?/);
+    return m?m[1]:null;
+  });
+  var bar=document.createElement('div');bar.id='score-bar';
+  bar.innerHTML='النتيجة: <span id="sc">0</span> صح من <span id="dn">0</span> &nbsp;|&nbsp; اختار الإجابة وهيظهر الشرح ومكانها في السلايد<button id="rst">ابدأ من الأول</button><button id="key">إظهار/إخفاء مفتاح الإجابات</button>';
+  document.body.appendChild(bar);
+  document.body.style.paddingTop='46px';
+  sections.forEach(function(s){s.style.display='none';});
+  document.querySelectorAll('.section-divider').forEach(function(d){
+    if(/answer key/i.test(d.textContent)) d.style.display='none';
+  });
+  var keyShown=false;
+  document.getElementById('key').addEventListener('click',function(){
+    keyShown=!keyShown;
+    sections.forEach(function(s){s.style.display=keyShown?'':'none';});
+    document.querySelectorAll('.section-divider').forEach(function(d){
+      if(/answer key/i.test(d.textContent)) d.style.display=keyShown?'':'none';
+    });
+  });
+  var correct=0,done=0;
+  document.querySelectorAll('.question-box').forEach(function(box,idx){
+    var ans=answers[idx]; if(!ans) return;
+    var choices=box.querySelectorAll('.choice');
+    var exp=document.createElement('div');exp.className='explain-box';
+    box.appendChild(exp);
+    choices.forEach(function(ch,i){
+      var letter='ABCD'[i];
+      ch.addEventListener('click',function(){
+        if(box.dataset.done) return;
+        box.dataset.done='1'; done++;
+        var ok=(letter===ans);
+        if(ok){ch.classList.add('picked-correct');correct++;}
+        else{ch.classList.add('picked-wrong');
+          choices.forEach(function(c2,j){if('ABCD'[j]===ans)c2.classList.add('reveal-correct');});}
+        exp.innerHTML='<div class="verdict">'+(ok?'✅ صح! أحسنت':'❌ غلط، الصح '+ans)+'</div>'+sections[idx].innerHTML;
+        exp.classList.add('show');
+        document.getElementById('sc').textContent=correct;
+        document.getElementById('dn').textContent=done;
+      });
+    });
+  });
+  document.getElementById('rst').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>

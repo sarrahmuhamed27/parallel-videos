@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>CS471 Parallel Processing — Past Midterm Questions</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+@page { size: A4; margin: 18mm; }
+*{box-sizing:border-box}
+body{font-family:'Segoe UI','Cairo',Arial,sans-serif;background:#f3efff;color:#1e293b;line-height:1.65;font-size:16px;max-width:880px;margin:0 auto;padding:18px 14px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.header-box{background:linear-gradient(135deg,#4c1d95 0%,#7c3aed 55%,#db2777 130%);color:#fff;padding:22px;border-radius:14px;text-align:center;margin-bottom:16px}
+.header-box h1{margin:0 0 6px;font-size:clamp(22px,5vw,32px);line-height:1.25}
+.header-box p{margin:0;opacity:.92}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#fff;border:1px solid #e9d5ff;border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.controls .score{font-weight:700;color:#6d28d9}
+.controls button{min-height:40px;border:0;border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;cursor:pointer;background:#ede9fe;color:#5b21b6}
+.controls button:active{transform:scale(.98)}
+.section-divider{border-top:3px solid #a855f7;border-bottom:1px solid #e9d5ff;padding:12px 2px 8px;margin:26px 0 14px;font-weight:800;color:#6d28d9;font-size:19px;letter-spacing:.02em}
+.question-box{background:#fff;border:1px solid #e9d5ff;border-left:4px solid #a855f7;border-radius:10px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(109,40,217,.07)}
+.question-box p{margin:0 0 10px}
+.choice{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:#faf7ff;border:1px solid #ede9fe;border-radius:8px;padding:10px 12px;margin:6px 0;min-height:44px;cursor:pointer;overflow-wrap:anywhere}
+.choice:hover{background:#f3efff}
+.choice .letter{font-weight:800;color:#7c3aed}
+.choice.correct{background:#dcfce7;border-color:#22c55e}
+.choice.wrong{background:#fee2e2;border-color:#ef4444}
+.feedback{margin-top:10px;border-radius:8px;padding:10px 12px;font-size:15px}
+.feedback.ok{background:#f0fdf4;border:1px solid #86efac}
+.feedback.no{background:#fef2f2;border:1px solid #fca5a5}
+.calc-box{background:#fdf4ff;border:1px solid #f0abfc;border-radius:8px;padding:12px 14px;margin:10px 0;font-family:'Courier New',monospace;font-size:14.5px;overflow-wrap:anywhere}
+.calc-box.setup{font-family:inherit;background:#fff7ed;border-color:#fdba74}
+.answer-section{background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:12px 14px;margin:8px 0}
+.answer-section>p{margin:0 0 8px}
+.answer-correct{background:#dcfce7;border-left:3px solid #22c55e;padding:8px 10px;margin:6px 0;border-radius:0 6px 6px 0;color:#14532d}
+.answer-wrong{background:#fef2f2;border-left:3px solid #ef4444;padding:8px 10px;margin:6px 0;border-radius:0 6px 6px 0;color:#7f1d1d}
+.footer-box{background:linear-gradient(135deg,#4c1d95 0%,#7c3aed 60%,#db2777 130%);color:#fff;padding:20px 22px;border-radius:14px;text-align:center;margin-top:28px}
+.footer-box p{margin:6px 0}
+@media print{
+ body{background:#fff;padding:0;font-size:10.5pt;max-width:none}
+ .controls{display:none}
+ .answer-key{display:block !important}
+ .feedback{display:none !important}
+ .choice{background:#fff;border-color:#e2e8f0;cursor:default}
+ .header-box,.footer-box,.question-box,.answer-section,.answer-correct,.answer-wrong,.calc-box,.section-divider{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+ .question-box,.answer-section{page-break-inside:avoid;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="header-box">
+<h1>CS471 Parallel Processing — Past Midterm Questions</h1>
+<p>Midterm FT 2022 (Model A) · Midterm FT 2025 (Model A) | Answer Key Included</p>
+</div>
+<div class="controls">
+<span class="score" id="score">Score: 0 / 33 answered</span>
+<span>
+<button type="button" id="toggleKey">Hide answer keys</button>
+<button type="button" id="reset">Reset answers</button>
+</span>
+</div>
+<div class="section-divider">Midterm FT 2022 (Model A) — Questions</div>
+<div class="question-box" data-q="y2022-1" data-ans="1"><p><strong>Q1.</strong> In …… all processors receive the same instruction from the control unit but operate on different items of data.</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> SISD</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> SIMD</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> MISD</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> MIMD</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2022-2" data-ans="3"><p><strong>Q2.</strong> In ……. Multiple processors perform operations on different pieces of data, either independently or as part of shared memory space.</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> SISD</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> SIMD</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> MISD</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> MIMD</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2022-3" data-ans="0"><p><strong>Q3.</strong> In ….. Pipelining can be implemented, but only one instruction will be executed at a time.</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> SISD</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> SIMD</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> MISD</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> MIMD</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2022-4" data-ans="1"><p><strong>Q4.</strong> Modern GPUs, containing Vector processors and array processors, are commonly ……… systems.</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> SISD</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> SIMD</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> MISD</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> MIMD</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2022-5" data-ans="1"><p><strong>Q5.</strong> In …. where multiple processors work on the same data set, performing the same instructions at the same time.</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> SISD</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> SIMD</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> MISD</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> MIMD</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2022-6" data-ans="0"><p><strong>Q6.</strong> the time for an instruction to complete.</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> Latency</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> Throughput</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> Clock cycle</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> CPI</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2022-7" data-ans="1"><p><strong>Q7.</strong> the number of instructions completed per second</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> Latency</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> Throughput</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> Clock cycle</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> CPI</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2022-8" data-ans="2"><p><strong>Q8.</strong> The following instruction R0 = ( R1 * R3 ) + R0. Is considered</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> SISC</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> RISK</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> CISC</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> RISC</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2022-9" data-ans="1"><p><strong>Q9.</strong> ….. occur when the pipeline changes the order of read/write accesses to operands so that the order differs from the order seen by sequentially executing instructions on an unpipelined processor.</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> structural hazard</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> data hazard</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> control hazard</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> None</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2022-10" data-ans="3"><p><strong>Q10.</strong> In MIPS the PC is incremented by</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> 1 byte</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> 2 byte</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> 3 byte</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> 4 byte</button>
+<div class="feedback" hidden></div></div>
+<div class="calc-box setup">Pipeline with four segments, clock cycle 10 ns, program of 200 instructions, t<sub>n</sub> = k·t<sub>p</sub>.</div>
+<div class="question-box" data-q="y2022-11" data-ans="0"><p><strong>Q11.</strong> Total time to complete n tasks using a k-segment pipeline =</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> [k·tp + (n−1)·tp]</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> [k·tp + (n−tp)]</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> [k·tp + n·tp]</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> None</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2022-12" data-ans="1"><p><strong>Q12.</strong> Total time for 200 instructions, 4-segment =</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> 203</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> 2030</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> 230</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> 2040</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2022-13" data-ans="2"><p><strong>Q13.</strong> Total time nonpipelined =</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> 4000</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> 1200</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> 8000</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> 2000</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2022-14" data-ans="3"><p><strong>Q14.</strong> Speedup S =</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> 8.69</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> 1</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> 3</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> 3.94</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2022-15" data-ans="2"><p><strong>Q15.</strong> If tn = 80 ns, speedup =</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> 1</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> 2</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> 8</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> 4</button>
+<div class="feedback" hidden></div></div>
+<div class="calc-box setup">Consider an unpipelined processor with a 2 ns clock cycle; 5 cycles for ALU operations, 4 cycles for branches, 6 cycles for memory operations; relative frequencies 45%, 10%, and 45%; where for pipelined processor there is a 0.2 ns overhead.</div>
+<div class="question-box" data-q="y2022-16" data-ans="1"><p><strong>Q16.</strong> Average instruction time unpipelined =</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> 4.4</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> 10.7</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> 8</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> none</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2022-17" data-ans="0"><p><strong>Q17.</strong> Average instruction time pipelined =</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> 2.2</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> 20</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> 6</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> none</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2022-18" data-ans="1"><p><strong>Q18.</strong> Speedup by pipelining =</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> 1.78</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> 4.86</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> 0.5</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> none</button>
+<div class="feedback" hidden></div></div>
+<div class="section-divider">Answer Key — Midterm FT 2022 (Model A)</div><div class="answer-key">
+<div class="answer-section"><p><strong>Q1</strong> | B — SIMD</p>
+<div class="answer-correct">SIMD = Single Instruction, Multiple Data: one instruction stream is broadcast to many processors, each working on its own data item.</div><div class="answer-wrong">Why the others are wrong: SISD has one processor/data stream; MISD sends different instructions over one data stream; MIMD has multiple instruction and data streams.</div></div>
+<div class="answer-section"><p><strong>Q2</strong> | D — MIMD</p>
+<div class="answer-correct">MIMD = Multiple Instruction, Multiple Data: each processor can execute its own instruction on its own data, independently or through shared memory.</div><div class="answer-wrong">Why the others are wrong: SISD is a single stream; SIMD shares one instruction; MISD shares one data stream.</div></div>
+<div class="answer-section"><p><strong>Q3</strong> | A — SISD</p>
+<div class="answer-correct">SISD is the classic uniprocessor: one instruction stream and one data stream. It may be pipelined internally, but architecturally it executes one instruction stream.</div><div class="answer-wrong">Why the others are wrong: SIMD/MIMD use multiple data streams; MISD uses multiple instruction streams.</div></div>
+<div class="answer-section"><p><strong>Q4</strong> | B — SIMD</p>
+<div class="answer-correct">GPUs apply the same operation across many data elements in parallel (vector/array processing), which is the SIMD model.</div><div class="answer-wrong">Why the others are wrong: They are not single-stream SISD, nor MISD; MIMD describes independent processors running different instruction streams.</div></div>
+<div class="answer-section"><p><strong>Q5</strong> | B — SIMD</p>
+<div class="answer-correct">Same instruction + many data elements at the same time is exactly SIMD.</div><div class="answer-wrong">Why the others are wrong: SISD has one data stream; MISD varies the instruction; MIMD varies both instruction and data.</div></div>
+<div class="answer-section"><p><strong>Q6</strong> | A — Latency</p>
+<div class="answer-correct">Latency is how long one instruction takes from start to completion.</div><div class="answer-wrong">Why the others are wrong: Throughput is a rate per second; clock cycle is the basic tick length; CPI is cycles per instruction.</div></div>
+<div class="answer-section"><p><strong>Q7</strong> | B — Throughput</p>
+<div class="answer-correct">Throughput measures completed work per unit time — here, instructions per second.</div><div class="answer-wrong">Why the others are wrong: Latency is time for one instruction; clock cycle is one tick; CPI counts cycles, not instructions per second.</div></div>
+<div class="answer-section"><p><strong>Q8</strong> | C — CISC</p>
+<div class="answer-correct">One instruction performing multiply + add (a complex, multi-operation instruction) is characteristic of CISC (Complex Instruction Set Computer).</div><div class="answer-wrong">Why the others are wrong: RISC uses simple, single-operation instructions; SISC/RISK are not the standard architecture names here.</div></div>
+<div class="answer-section"><p><strong>Q9</strong> | B — data hazard</p>
+<div class="answer-correct">A data hazard is about operand read/write ordering: a later instruction needs a value an earlier instruction has not yet written (or accesses are reordered).</div><div class="answer-wrong">Why the others are wrong: Structural hazard = hardware resource conflict; control hazard = branch/PC uncertainty.</div></div>
+<div class="answer-section"><p><strong>Q10</strong> | D — 4 byte</p>
+<div class="answer-correct">MIPS instructions are fixed 32-bit = 4 bytes, so the next sequential instruction is at PC + 4.</div><div class="answer-wrong">Why the others are wrong: 1/2/3 bytes would land inside the current 4-byte instruction.</div></div>
+<div class="answer-section"><p><strong>Q11</strong> | A — [k·tp + (n−1)·tp]</p>
+<div class="calc-box">T<sub>k</sub> = k·t<sub>p</sub> + (n−1)·t<sub>p</sub> = (k + n − 1)·t<sub>p</sub></div>
+<div class="answer-correct">The first task needs k cycles to fill the pipe; each of the remaining (n−1) tasks then finishes one cycle later: T = k·tp + (n−1)·tp.</div><div class="answer-wrong">Why the others are wrong: (n−tp) mixes tasks with time; k·tp + n·tp overcounts by one cycle — the first task is already counted in k·tp.</div></div>
+<div class="answer-section"><p><strong>Q12</strong> | B — 2030</p>
+<div class="calc-box">T = (k + n − 1) × t<sub>p</sub> = (4 + 200 − 1) × 10 = 203 × 10 = <b>2030 ns</b></div>
+<div class="answer-correct">Substitute k = 4, n = 200, tp = 10 ns.</div><div class="answer-wrong">Why the others are wrong: 203 is the cycle count before multiplying by 10 ns; 2040 would be (4+200)×10, overcounting one cycle.</div></div>
+<div class="answer-section"><p><strong>Q13</strong> | C — 8000</p>
+<div class="calc-box">t<sub>n</sub> = k·t<sub>p</sub> = 4 × 10 = 40 ns<br>T<sub>nonpipelined</sub> = n × t<sub>n</sub> = 200 × 40 = <b>8000 ns</b></div>
+<div class="answer-correct">Without pipelining every instruction takes the full tn = k·tp, one after another.</div><div class="answer-wrong">Why the others are wrong: 4000/2000 use only part of the per-instruction time; 1200 does not match 200 × 40.</div></div>
+<div class="answer-section"><p><strong>Q14</strong> | D — 3.94</p>
+<div class="calc-box">S = 8000 ÷ 2030 ≈ <b>3.94</b></div>
+<div class="answer-correct">Speedup = nonpipelined time ÷ pipelined time. It is close to k = 4, but slightly less because of pipeline fill.</div><div class="answer-wrong">Why the others are wrong: 1 would mean no gain; 3 understates it; 8.69 does not come from 8000 ÷ 2030.</div></div>
+<div class="answer-section"><p><strong>Q15</strong> | C — 8</p>
+<div class="calc-box">T<sub>nonpipelined</sub> = 200 × 80 = 16000 ns<br>S = 16000 ÷ 2030 ≈ 7.88 ≈ <b>8</b></div>
+<div class="answer-correct">The pipelined time stays 2030 ns, but the nonpipelined baseline doubles, so the speedup roughly doubles from 3.94 to about 7.88 ≈ 8.</div><div class="answer-wrong">Why the others are wrong: 4 is the speedup for tn = 40 ns; 1 and 2 ignore the larger baseline.</div></div>
+<div class="answer-section"><p><strong>Q16</strong> | B — 10.7</p>
+<div class="calc-box">Avg cycles = 0.45×5 + 0.10×4 + 0.45×6 = 2.25 + 0.40 + 2.70 = 5.35 cycles<br>Avg time = 5.35 × 2 ns = <b>10.7 ns</b></div>
+<div class="answer-correct">First average the cycles using the frequencies, then multiply by the 2 ns clock cycle.</div><div class="answer-wrong">Why the others are wrong: 4.4 / 8 do not match the weighted average; the weighted result is exactly 10.7, so “none” is wrong.</div></div>
+<div class="answer-section"><p><strong>Q17</strong> | A — 2.2</p>
+<div class="calc-box">Avg pipelined time = clock cycle + overhead = 2 + 0.2 = <b>2.2 ns</b></div>
+<div class="answer-correct">In the pipeline one instruction completes per clock cycle, plus the 0.2 ns overhead.</div><div class="answer-wrong">Why the others are wrong: 20 and 6 keep multi-cycle times that pipelining removes; 2.2 is exact, so “none” is wrong.</div></div>
+<div class="answer-section"><p><strong>Q18</strong> | B — 4.86</p>
+<div class="calc-box">S = 10.7 ÷ 2.2 ≈ <b>4.86</b></div>
+<div class="answer-correct">Speedup = unpipelined average time ÷ pipelined average time.</div><div class="answer-wrong">Why the others are wrong: 0.5 would be a slowdown; 1.78 does not equal 10.7 ÷ 2.2.</div></div>
+</div>
+<div class="section-divider">Midterm FT 2025 (Model A) — Questions</div>
+<div class="question-box" data-q="y2025-1" data-ans="3"><p><strong>Q1.</strong> In …… Multiple processors perform operations on different pieces of data, either independently or as part of shared memory space.</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> SISD</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> SIMD</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> MISD</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> MIMD</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2025-2" data-ans="1"><p><strong>Q2.</strong> Modern GPUs, containing Vector processors and array processors, are commonly …… systems.</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> SISD</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> SIMD</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> MISD</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> MIMD</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2025-3" data-ans="1"><p><strong>Q3.</strong> In … where multiple processors work on the same data set, performing the same instructions at the same time.</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> SISD</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> SIMD</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> MISD</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> MIMD</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2025-4" data-ans="1"><p><strong>Q4.</strong> the number of instructions completed per second</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> Latency</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> Throughput</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> Clock cycle</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> CPI</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2025-5" data-ans="1"><p><strong>Q5.</strong> MIPS Instructions are divided into three types.</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> I,R,S</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> R,I,J</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> S,B,J</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> None</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2025-6" data-ans="1"><p><strong>Q6.</strong> Every MIPS instruction starts with a ……-bit opcode.</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> 4</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> 6</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> 8</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> 3</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2025-7" data-ans="1"><p><strong>Q7.</strong> In addition to the opcode, R-type instructions specify two registers, a shift amount field, and a function field.</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> True</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> False</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2025-8" data-ans="2"><p><strong>Q8.</strong> In R-type instructions shamt: shift amount (0 when not applicable) has … bits</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> 2</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> 3</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> 5</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> 6</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2025-9" data-ans="0"><p><strong>Q9.</strong> In Execution/effective address cycle the third class is register-immediate ALU instruction. For this type, ALU operates on the first value read from the register file and the sign-extended immediate.</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> True</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> False</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2025-10" data-ans="3"><p><strong>Q10.</strong> An EX/MEM hazard is detected when:</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> ID/EX.RegisterRd = EX/MEM.RegisterRs</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> IF/ID.RegisterRd = ID/EX.RegisterRs</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> MEM/WB.RegisterRd = ID/EX.RegisterRs or Rt</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> EX/MEM.RegisterRd = ID/EX.RegisterRs or Rt</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2025-11" data-ans="2"><p><strong>Q11.</strong> In a 5-stage pipeline (IF, ID, EX, MEM, WB), a structural hazard due to a single memory port most commonly occurs between which two stages?</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> EX and MEM</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> ID and EX</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> IF and MEM</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> MEM and WB</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2025-12" data-ans="1"><p><strong>Q12.</strong> Assuming no forwarding, how many stall cycles are needed to resolve the data hazard for the SUB instruction?</p>
+<div class="calc-box">ADD R1, R2, R3<br>SUB R4, R1, R5<br>OR&nbsp; R6, R1, R7</div>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> 1</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> 2</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> 4</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> 3</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2025-13" data-ans="1"><p><strong>Q13.</strong> Which of the following sequences would cause a data hazard that CANNOT be resolved by forwarding alone?</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> MUL R1, R2, R3 | ADD R4, R1, R5</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> LD R1, 0(R2) | ADD R4, R1, R5</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> ADD R1, R2, R3 | SW 0(R4), R1</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> SUB R1, R2, R3 | OR R6, R7, R8</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2025-14" data-ans="1"><p><strong>Q14.</strong> If the RegWrite signal is false for an instruction in the EX/MEM stage, the forwarding unit should:</p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> Always forward the value from the MEM/WB stage.</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> Ignore that instruction when checking for hazards with the current EX stage.</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> Immediately stall the pipeline.</button>
+<button type="button" class="choice" data-i="3"><span class="letter">D)</span> Flush the instruction from the pipeline.</button>
+<div class="feedback" hidden></div></div>
+<div class="question-box" data-q="y2025-15" data-ans="1"><p><strong>Q15.</strong> Consider an unpipelined processor with a 3 ns clock cycle; 5 cycles for ALU operations, 4 cycles for branches, 6 cycles for memory operations; relative frequencies 45%, 15%, and 40%; where for pipelined processor there is a 0.2 ns overhead and there will be four stalls for branch instructions. Average instruction time unpipelined = ? <em>(Options were partly hidden in the exam photo; visible values include 10.7, 15.75, none.)</em></p>
+<button type="button" class="choice" data-i="0"><span class="letter">A)</span> 10.7</button>
+<button type="button" class="choice" data-i="1"><span class="letter">B)</span> 15.75</button>
+<button type="button" class="choice" data-i="2"><span class="letter">C)</span> none</button>
+<div class="feedback" hidden></div></div>
+<div class="section-divider">Answer Key — Midterm FT 2025 (Model A)</div><div class="answer-key">
+<div class="answer-section"><p><strong>Q1</strong> | D — MIMD</p>
+<div class="answer-correct">MIMD = Multiple Instruction, Multiple Data: processors work independently on different data, possibly sharing memory.</div><div class="answer-wrong">Why the others are wrong: SISD/SIMD/MISD each keep at least one stream single.</div></div>
+<div class="answer-section"><p><strong>Q2</strong> | B — SIMD</p>
+<div class="answer-correct">Vector/array processors apply one instruction to many data elements — SIMD.</div><div class="answer-wrong">Why the others are wrong: Not single-stream SISD or MISD; MIMD means independent instruction streams.</div></div>
+<div class="answer-section"><p><strong>Q3</strong> | B — SIMD</p>
+<div class="answer-correct">Same instructions, same time, many data elements = SIMD.</div><div class="answer-wrong">Why the others are wrong: SISD has one data stream; MISD/MIMD vary the instructions.</div></div>
+<div class="answer-section"><p><strong>Q4</strong> | B — Throughput</p>
+<div class="answer-correct">Throughput is completed instructions per unit time.</div><div class="answer-wrong">Why the others are wrong: Latency is time for one instruction; clock cycle is one tick; CPI is cycles per instruction.</div></div>
+<div class="answer-section"><p><strong>Q5</strong> | B — R,I,J</p>
+<div class="answer-correct">MIPS has R-type (register), I-type (immediate) and J-type (jump) instruction formats.</div><div class="answer-wrong">Why the others are wrong: S and B are not MIPS format names, so the other lists — and “None” — are wrong.</div></div>
+<div class="answer-section"><p><strong>Q6</strong> | B — 6</p>
+<div class="answer-correct">The MIPS opcode field (bits 31–26) is 6 bits in all three formats.</div><div class="answer-wrong">Why the others are wrong: 4, 8 and 3 do not match the 32-bit MIPS layout.</div></div>
+<div class="answer-section"><p><strong>Q7</strong> | B — False</p>
+<div class="calc-box">R-type: opcode (6) | rs (5) | rt (5) | rd (5) | shamt (5) | funct (6) = 32 bits</div>
+<div class="answer-correct">False: R-type specifies <b>three</b> registers — rs, rt and rd — plus shamt and funct.</div><div class="answer-wrong">Why the others are wrong: “True” misses one register: rs and rt are sources, rd is the destination.</div></div>
+<div class="answer-section"><p><strong>Q8</strong> | C — 5</p>
+<div class="answer-correct">The shamt field is 5 bits, enough for shift amounts 0–31.</div><div class="answer-wrong">Why the others are wrong: 6 bits is the opcode/funct size; 2 and 3 bits are too small for a 32-bit register shift.</div></div>
+<div class="answer-section"><p><strong>Q9</strong> | A — True</p>
+<div class="answer-correct">True: for register-immediate ALU instructions (e.g. ADDI), the ALU inputs are the register value (rs) and the sign-extended immediate.</div><div class="answer-wrong">Why the others are wrong: “False” would describe a different class; load/store uses base + sign-extended offset for the address instead.</div></div>
+<div class="answer-section"><p><strong>Q10</strong> | D — EX/MEM.RegisterRd = ID/EX.RegisterRs or Rt</p>
+<div class="calc-box">EX/MEM hazard: EX/MEM.RegisterRd = ID/EX.RegisterRs &nbsp;or&nbsp; EX/MEM.RegisterRd = ID/EX.RegisterRt</div>
+<div class="answer-correct">Forwarding from EX/MEM is needed when the instruction in EX/MEM writes a register (its RegisterRd) that the instruction now in EX reads (ID/EX.RegisterRs or RegisterRt).</div><div class="answer-wrong">Why the others are wrong: A compares the wrong pipeline registers; B uses IF/ID; C is the MEM/WB hazard condition, not EX/MEM.</div></div>
+<div class="answer-section"><p><strong>Q11</strong> | C — IF and MEM</p>
+<div class="answer-correct">IF fetches an instruction from memory while MEM accesses data memory; with one memory port they collide.</div><div class="answer-wrong">Why the others are wrong: EX, ID and WB do not access main memory, so they do not compete for the port.</div></div>
+<div class="answer-section"><p><strong>Q12</strong> | B — 2</p>
+<div class="calc-box">ADD R1, R2, R3<br>SUB R4, R1, R5 &nbsp;&nbsp;← needs R1 from ADD<br>OR&nbsp; R6, R1, R7<br><br>ADD: IF → ID → EX → MEM → WB (writes R1)<br>SUB must stall <b>2 cycles</b> before it can read the new R1.</div>
+<div class="answer-correct">SUB reads R1, which ADD writes only in WB. Without forwarding SUB must wait in ID while two bubbles (stalls) are inserted, then proceed so it reads R1 after ADD writes it.</div><div class="answer-wrong">Why the others are wrong: 1 stall is not enough — R1 is still not written; 3–4 stalls wait longer than necessary.</div></div>
+<div class="answer-section"><p><strong>Q13</strong> | B — LD R1, 0(R2) | ADD R4, R1, R5</p>
+<div class="answer-correct">Load-use hazard: LD's data is only available after MEM, but the next instruction needs it at the start of EX — forwarding cannot go back in time, so one stall is required.</div><div class="answer-wrong">Why the others are wrong: A and C can be forwarded from EX/MEM or MEM/WB; D has no dependency at all (OR reads R7, R8).</div></div>
+<div class="answer-section"><p><strong>Q14</strong> | B — Ignore that instruction when checking for hazards with the current EX stage.</p>
+<div class="answer-correct">RegWrite = false means that instruction writes no register, so it cannot be the producer of a needed value — the forwarding unit must ignore it (otherwise it might forward a meaningless “result”).</div><div class="answer-wrong">Why the others are wrong: Forwarding anyway risks using a wrong value; stalling/flushing is unnecessary when there is no real dependency.</div></div>
+<div class="answer-section"><p><strong>Q15</strong> | B — 15.75</p>
+<div class="calc-box">Avg cycles = 0.45×5 + 0.15×4 + 0.40×6 = 2.25 + 0.60 + 2.40 = 5.25 cycles<br>Avg time = 5.25 × 3 ns = <b>15.75 ns</b></div>
+<div class="answer-correct">Average the cycles with the frequencies, then multiply by the 3 ns clock cycle. The overhead and branch stalls belong to the pipelined version, not this unpipelined calculation.</div><div class="answer-wrong">Why the others are wrong: 10.7 was the answer for the 2 ns / 45%-10%-45% version (2022); “none” is wrong because 15.75 is exact.</div></div>
+</div>
+
+
+
+<style>
+.choice{cursor:pointer}
+.choice.picked-correct{background:#dcfce7!important;border:1px solid #22c55e;color:#14532d;font-weight:700}
+.choice.picked-wrong{background:#fef2f2!important;border:1px solid #ef4444;color:#7f1d1d;font-weight:700}
+.choice.reveal-correct{background:#dcfce7!important;border:1px dashed #22c55e;color:#14532d}
+.explain-box{display:none;margin-top:10px;background:#f0fdf4;border:1px solid #86efac;border-radius:6px;padding:10px 14px;font-size:10pt}
+.explain-box.show{display:block}
+.explain-box .verdict{font-weight:800;margin-bottom:6px}
+.diff-badge{display:inline-block;padding:1px 10px;border-radius:999px;font-size:8.5pt;font-weight:700;margin-inline-start:8px;vertical-align:middle}
+.diff-easy{background:#dcfce7;color:#14532d}.diff-med{background:#fef3c7;color:#92400e}.diff-hard{background:#fee2e2;color:#7f1d1d}
+#score-bar{position:fixed;top:0;left:0;right:0;z-index:999;background:#0f172a;color:#f8fafc;text-align:center;padding:8px;font-family:'Segoe UI',Arial,sans-serif;font-size:14px}
+#score-bar button{margin-inline-start:10px;padding:3px 12px;border-radius:6px;border:0;background:#3b82f6;color:#fff;cursor:pointer}
+@media print{#score-bar{display:none}.explain-box{display:block}}
+</style>
+<script>
+(function(){
+  var sections=[].slice.call(document.querySelectorAll('.answer-section'));
+  var answers=sections.map(function(s){
+    var m=s.textContent.match(/Q\s*\d+\s*\|\s*\[?([A-D])\]?/);
+    return m?m[1]:null;
+  });
+  var bar=document.createElement('div');bar.id='score-bar';
+  bar.innerHTML='النتيجة: <span id="sc">0</span> صح من <span id="dn">0</span> &nbsp;|&nbsp; اختار الإجابة وهيظهر الشرح ومكانها في السلايد<button id="rst">ابدأ من الأول</button><button id="key">إظهار/إخفاء مفتاح الإجابات</button>';
+  document.body.appendChild(bar);
+  document.body.style.paddingTop='46px';
+  sections.forEach(function(s){s.style.display='none';});
+  document.querySelectorAll('.section-divider').forEach(function(d){
+    if(/answer key/i.test(d.textContent)) d.style.display='none';
+  });
+  var keyShown=false;
+  document.getElementById('key').addEventListener('click',function(){
+    keyShown=!keyShown;
+    sections.forEach(function(s){s.style.display=keyShown?'':'none';});
+    document.querySelectorAll('.section-divider').forEach(function(d){
+      if(/answer key/i.test(d.textContent)) d.style.display=keyShown?'':'none';
+    });
+  });
+  var correct=0,done=0;
+  document.querySelectorAll('.question-box').forEach(function(box,idx){
+    var ans=answers[idx]; if(!ans) return;
+    var choices=box.querySelectorAll('.choice');
+    var exp=document.createElement('div');exp.className='explain-box';
+    box.appendChild(exp);
+    choices.forEach(function(ch,i){
+      var letter='ABCD'[i];
+      ch.addEventListener('click',function(){
+        if(box.dataset.done) return;
+        box.dataset.done='1'; done++;
+        var ok=(letter===ans);
+        if(ok){ch.classList.add('picked-correct');correct++;}
+        else{ch.classList.add('picked-wrong');
+          choices.forEach(function(c2,j){if('ABCD'[j]===ans)c2.classList.add('reveal-correct');});}
+        exp.innerHTML='<div class="verdict">'+(ok?'✅ صح! أحسنت':'❌ غلط، الصح '+ans)+'</div>'+sections[idx].innerHTML;
+        exp.classList.add('show');
+        document.getElementById('sc').textContent=correct;
+        document.getElementById('dn').textContent=done;
+      });
+    });
+  });
+  document.getElementById('rst').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>

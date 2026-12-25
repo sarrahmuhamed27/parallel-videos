@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CS471: Parallel Processing — Lecture 1: Pipelining Introduction</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    @page { size: A4; margin: 18mm; }
+    body { font-family: 'Segoe UI', 'Cairo', Arial, sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.65; font-size: 10.5pt; max-width: 174mm; margin: 0 auto; padding: 12mm; }
+    .header-box { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #f8fafc; padding: 18px 22px; border-radius: 10px; text-align: center; margin-bottom: 20px; }
+    .section-divider { border-top: 2px solid #3b82f6; border-bottom: 1px solid #cbd5e1; padding: 10px 0; margin: 20px 0 14px 0; font-weight: 700; color: #1e40af; font-size: 11pt; text-transform: uppercase; letter-spacing: 0.04em; }
+    .question-box { background: #ffffff; border: 1px solid #e2e8f0; border-left: 3px solid #3b82f6; border-radius: 6px; padding: 12px 16px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    .choice { padding: 4px 10px; margin: 2px 0; border-radius: 3px; }
+    .choice:hover { background: #f1f5f9; }
+    .tf-box { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 4px; padding: 4px 8px; display: inline-block; font-weight: 600; color: #92400e; }
+    .calc-box { background: #faf5ff; border: 1px solid #d8b4fe; border-radius: 6px; padding: 12px 16px; margin: 8px 0; font-family: 'Courier New', monospace; font-size: 9.5pt; }
+    .svg-diagram-box { background: #ffffff; border: 2px solid #0284c7; border-radius: 8px; padding: 14px 16px; margin: 10px 0; box-shadow: 0 2px 6px rgba(2, 132, 199,  0.15); }
+    .svg-diagram-box .diagram-title { font-weight: 700; color: #0c4a6e; font-size: 9.5pt; margin-bottom: 10px; border-bottom: 1px dashed #bae6fd; padding-bottom: 6px; text-align: center; }
+    .svg-diagram-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+    .svg-diagram-box .diagram-caption { font-size: 9pt; color: #64748b; text-align: center; margin-top: 8px; font-style: italic; }
+    .answer-section { background: #f0fdf4; border: 1px solid #86efac; border-radius: 6px; padding: 10px 14px; margin: 6px 0; }
+    .answer-correct { background: #dcfce7; border-left: 3px solid #22c55e; padding: 6px 10px; margin: 4px 0; border-radius: 0 4px 4px 0; color: #14532d; }
+    .answer-wrong { background: #fef2f2; border-left: 3px solid #ef4444; padding: 6px 10px; margin: 4px 0; border-radius: 0 4px 4px 0; color: #7f1d1d; }
+    .footer-box { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #f8fafc; padding: 18px 22px; border-radius: 10px; text-align: center; margin-top: 24px; }
+    @media print {
+      body { background: #ffffff; padding: 0; font-size: 10pt; }
+      .header-box, .footer-box, .question-box, .calc-box, .svg-diagram-box, .answer-section, .answer-correct, .answer-wrong, .section-divider { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .question-box, .calc-box, .svg-diagram-box, .answer-section { page-break-inside: avoid; break-inside: avoid; }
+      .choice:hover { background: transparent; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-box">
+    <h2>CS471: Parallel Processing — Lecture 1: Pipelining Introduction</h2>
+    <p>Easy • Medium • Hard | Answer Key Included</p>
+  </div>
+
+  <div class="section-divider">Questions</div>
+
+  <div class="question-box">
+    <p><strong>Q1.</strong> Parallel processing is best defined as:</p>
+    <div class="choice">A) Execution of concurrent events in the computing process to achieve faster computational speed</div>
+    <div class="choice">B) Execution of instructions strictly one after another on a single processor</div>
+    <div class="choice">C) Increasing the clock frequency of a single processor</div>
+    <div class="choice">D) Storing multiple copies of the same data in different memory locations</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q2.</strong> The purpose of parallel processing is to speed up the computer's processing capability and increase its throughput, where throughput means:</p>
+    <div class="choice">A) The size of the main memory</div>
+    <div class="choice">B) The number of processors installed in the system</div>
+    <div class="choice">C) The amount of processing that can be done during a given interval of time</div>
+    <div class="choice">D) The time one instruction needs to complete</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q3.</strong> As the amount of hardware increases with parallel processing, the cost of the system increases. Parallel processing became economically feasible because:</p>
+    <div class="choice">A) Hardware became free</div>
+    <div class="choice">B) Technological developments reduced hardware costs</div>
+    <div class="choice">C) Programs became shorter</div>
+    <div class="choice">D) Memory was eliminated</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q4.</strong> At the lower level of complexity, parallel processing can be illustrated by:</p>
+    <div class="choice">A) A multiprocessor system with shared memory</div>
+    <div class="choice">B) A GPU with thousands of cores</div>
+    <div class="choice">C) Multiple functional units performing different operations at the same time</div>
+    <div class="choice">D) A serial shift register versus parallel load registers</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q5.</strong> At the higher level of complexity, parallel processing means:</p>
+    <div class="choice">A) Loading all bits of a register at the same time</div>
+    <div class="choice">B) Multiple functional units that perform identical or different operations at the same time</div>
+    <div class="choice">C) Shifting data one bit per clock cycle</div>
+    <div class="choice">D) Fetching one instruction at a time from memory</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q6.</strong> Parallel processing can be classified from several viewpoints. Which set matches the lecture?</p>
+    <div class="choice">A) Programming language, operating system, and compiler</div>
+    <div class="choice">B) Internal organization of the processors, interconnection structure between processors, and flow of information through the system</div>
+    <div class="choice">C) Clock speed, cache size, and memory capacity</div>
+    <div class="choice">D) Power consumption, heat, and physical size</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q7.</strong> The classification based on instruction and data streams considers the organization of a computer system by:</p>
+    <div class="choice">A) The speed of its clock</div>
+    <div class="choice">B) The number of users connected to it</div>
+    <div class="choice">C) The size of its cache memory</div>
+    <div class="choice">D) The number of instructions and data items that are manipulated at the same time</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q8.</strong> In the normal operation of a computer, the sequence of instructions read from the memory is called:</p>
+    <div class="choice">A) Address stream</div>
+    <div class="choice">B) Instruction stream</div>
+    <div class="choice">C) Data stream</div>
+    <div class="choice">D) Control stream</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q9.</strong> The operations performed on the data in the processor form the:</p>
+    <div class="choice">A) Memory hierarchy</div>
+    <div class="choice">B) Program counter</div>
+    <div class="choice">C) Data stream</div>
+    <div class="choice">D) Instruction stream</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q10.</strong> Parallel processing may occur in:</p>
+    <div class="choice">A) The data stream only</div>
+    <div class="choice">B) The instruction stream, in the data stream, or in both</div>
+    <div class="choice">C) The instruction stream only</div>
+    <div class="choice">D) Neither stream; only in the memory</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q11.</strong> The classification of computer architecture by the number of instruction streams and data streams divides architecture into ______ types: SISD, SIMD, MISD, and MIMD.</p>
+    <div class="choice">A) Two</div>
+    <div class="choice">B) Three</div>
+    <div class="choice">C) Four</div>
+    <div class="choice">D) Five</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q12.</strong> A single processor takes data from a single address in memory and performs a single instruction on the data at a time. This organization is:</p>
+    <div class="choice">A) SIMD</div>
+    <div class="choice">B) MIMD</div>
+    <div class="choice">C) MISD</div>
+    <div class="choice">D) SISD</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q13.</strong> SISD represents the organization of a single computer containing:</p>
+    <div class="choice">A) Multiple control units sharing one memory</div>
+    <div class="choice">B) Many processing units under a common control unit</div>
+    <div class="choice">C) Several independent computers connected by a network</div>
+    <div class="choice">D) A control unit, a processor unit, and a memory unit</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q14.</strong> In an SISD system, instructions are executed sequentially, and parallel processing may still be achieved by means of:</p>
+    <div class="choice">A) A common control unit broadcasting to many processors</div>
+    <div class="choice">B) Multiple independent instruction streams</div>
+    <div class="choice">C) Multiple functional units or pipeline processing</div>
+    <div class="choice">D) Several programs running at the same time</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q15.</strong> All single-processor systems are SISD.</p>
+    <div class="choice">A) <span class="tf-box">TRUE</span></div>
+    <div class="choice">B) <span class="tf-box">FALSE</span></div>
+  </div>
+<div class="question-box">
+    <p><strong>Q16.</strong> In ______, pipelining can be implemented, but only one instruction will be executed at a time.</p>
+    <div class="choice">A) SISD</div>
+    <div class="choice">B) SIMD</div>
+    <div class="choice">C) MISD</div>
+    <div class="choice">D) MIMD</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q17.</strong> Which pairing of SISD properties is correct?</p>
+    <div class="choice">A) Advantage: very efficient on large data; Use: GPUs</div>
+    <div class="choice">B) Advantage: useful for real-time fault detection; Use: space shuttle flight control</div>
+    <div class="choice">C) Advantage: great for multitasking; Disadvantage: complicated architecture; Use: smart phones</div>
+    <div class="choice">D) Advantage: cheap and low power consumption; Disadvantage: limited speed due to being a single core; Uses: microcontrollers and older mainframes</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q18.</strong> SIMD represents an organization that includes:</p>
+    <div class="choice">A) Several complete computers with separate memories</div>
+    <div class="choice">B) One processing unit and one control unit</div>
+    <div class="choice">C) Many control units and one processing unit</div>
+    <div class="choice">D) Many processing units under the supervision of a common control unit</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q19.</strong> In SIMD, all processors receive the same instruction from the control unit but operate on:</p>
+    <div class="choice">A) The same item of data</div>
+    <div class="choice">B) Instructions instead of data</div>
+    <div class="choice">C) Different items of data</div>
+    <div class="choice">D) No data at all</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q20.</strong> Modern GPUs, containing vector processors and array processors, are commonly ______ systems.</p>
+    <div class="choice">A) MIMD</div>
+    <div class="choice">B) SISD</div>
+    <div class="choice">C) MISD</div>
+    <div class="choice">D) SIMD</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q21.</strong> In SIMD, the single instruction executed on multiple different pieces of data can be performed:</p>
+    <div class="choice">A) Only sequentially, never in parallel</div>
+    <div class="choice">B) Sequentially taking advantage of pipelining, or in parallel using multiple processors</div>
+    <div class="choice">C) Only by a single processor with no pipelining</div>
+    <div class="choice">D) On one data item at a time only</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q22.</strong> A game moves a character by applying the same update (for example X+2, Y−1) to many objects at once. This is an example of:</p>
+    <div class="choice">A) MISD</div>
+    <div class="choice">B) SIMD</div>
+    <div class="choice">C) MIMD</div>
+    <div class="choice">D) SISD</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q23.</strong> Which pairing of SIMD properties is correct?</p>
+    <div class="choice">A) Disadvantage: not available commercially; Use: space shuttle</div>
+    <div class="choice">B) Advantage: great for multitasking; Use: laptops</div>
+    <div class="choice">C) Advantage: cheap; Use: microcontrollers</div>
+    <div class="choice">D) Advantage: very efficient where the same instruction must be performed on large amounts of data; Disadvantage: limited to specific applications; Uses: GPUs and scientific processing</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q24.</strong> MISD structure is only of theoretical interest since no practical system has been constructed using this organization.</p>
+    <div class="choice">A) <span class="tf-box">TRUE</span></div>
+    <div class="choice">B) <span class="tf-box">FALSE</span></div>
+  </div>
+<div class="question-box">
+    <p><strong>Q25.</strong> In MISD, multiple processors work on:</p>
+    <div class="choice">A) The same data set, performing the same instructions at the same time</div>
+    <div class="choice">B) Different pieces of data independently</div>
+    <div class="choice">C) A single instruction broadcast to all of them</div>
+    <div class="choice">D) Different programs at the same time</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q26.</strong> Which pairing of MISD properties is correct?</p>
+    <div class="choice">A) Advantage: cheap and low power; Use: older mainframes</div>
+    <div class="choice">B) Advantage: useful where real-time fault detection is critical; Disadvantage: very limited application so not available commercially; Use: space shuttle flight control systems</div>
+    <div class="choice">C) Advantage: efficient on large data; Use: scientific processing</div>
+    <div class="choice">D) Advantage: great for multitasking; Disadvantage: expensive; Use: smart phones</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q27.</strong> MIMD organization refers to a computer system capable of:</p>
+    <div class="choice">A) Processing several programs at the same time</div>
+    <div class="choice">B) Executing instructions only sequentially</div>
+    <div class="choice">C) Working on a single data set with many processors</div>
+    <div class="choice">D) Executing one instruction on many data items</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q28.</strong> Most multiprocessor and multicomputer systems can be classified as:</p>
+    <div class="choice">A) MISD</div>
+    <div class="choice">B) SIMD</div>
+    <div class="choice">C) MIMD</div>
+    <div class="choice">D) SISD</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q29.</strong> In MIMD, multiple processors perform operations on different pieces of data, either independently or as part of:</p>
+    <div class="choice">A) Shared memory space</div>
+    <div class="choice">B) A single instruction stream</div>
+    <div class="choice">C) A common control unit</div>
+    <div class="choice">D) A theoretical organization</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q30.</strong> Which pairing of MIMD properties is correct?</p>
+    <div class="choice">A) Advantage: efficient on large data; Disadvantage: limited applications; Use: GPUs</div>
+    <div class="choice">B) Advantage: cheap; Disadvantage: limited speed; Use: microcontrollers</div>
+    <div class="choice">C) Advantage: great for situations where multitasking is required; Disadvantage: much more complicated architecture so more expensive; Uses: most modern PCs, laptops, and smart phones</div>
+    <div class="choice">D) Advantage: fault detection; Disadvantage: not commercial; Use: space shuttle</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q31.</strong> In the laundry example, four students each have a load of clothes to wash, dry, and fold. The washer, dryer, and folder take respectively:</p>
+    <div class="choice">A) 30, 20, and 40 minutes</div>
+    <div class="choice">B) 30, 40, and 20 minutes</div>
+    <div class="choice">C) 20, 40, and 30 minutes</div>
+    <div class="choice">D) 40, 30, and 20 minutes</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q32.</strong> If the four students do their laundry sequentially — each waiting for the previous student to completely finish — the total time is:</p>
+    <div class="calc-box">One load = 30 + 40 + 20 = 90 min<br>Sequential total = 4 × 90 = 360 min = 6 hours</div>
+    <div class="choice">A) 4 hours</div>
+    <div class="choice">B) 90 minutes</div>
+    <div class="choice">C) 3.5 hours</div>
+    <div class="choice">D) 6 hours</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q33.</strong> In pipelined laundry, after A finishes using the washer, B can:</p>
+    <div class="choice">A) Start drying before washing</div>
+    <div class="choice">B) Use the folder while A washes</div>
+    <div class="choice">C) Immediately start washing without further waiting</div>
+    <div class="choice">D) Only start after A finishes folding</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q34.</strong> The pipelined laundry for the four students takes:</p>
+    <div class="calc-box">Timeline (min): A wash 0–30, dry 30–70, fold 70–90<br>B wash 30–60, dry 70–110, fold 110–130<br>C wash 60–90, dry 110–150, fold 150–170<br>D wash 90–120, dry 150–190, fold 190–210<br>Total = 210 min = 3.5 hours</div>
+    <div class="choice">A) 4.5 hours</div>
+    <div class="choice">B) 3.5 hours</div>
+    <div class="choice">C) 90 minutes</div>
+    <div class="choice">D) 6 hours</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q35.</strong> Which observation from the pipelined laundry example is correct?</p>
+    <div class="choice">A) Using different resources simultaneously slows execution</div>
+    <div class="choice">B) The fastest stage determines the finish time</div>
+    <div class="choice">C) A task has a series of stages, and connecting stages have a dependency on each other (wash before dry)</div>
+    <div class="choice">D) Stages of a task can be executed in any order</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q36.</strong> In the laundry example, the stage that determines when the last task will finish is:</p>
+    <div class="choice">A) All stages equally</div>
+    <div class="choice">B) The washer (30 min)</div>
+    <div class="choice">C) The folder (20 min)</div>
+    <div class="choice">D) The dryer (40 min)</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q37.</strong> Pipelining gives no speed-up for the individual task. One student's laundry still takes:</p>
+    <div class="choice">A) 52.5 minutes</div>
+    <div class="choice">B) 40 minutes</div>
+    <div class="choice">C) 90 minutes</div>
+    <div class="choice">D) 210 minutes</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q38.</strong> With pipelined laundry, the average task execution time for the four loads is:</p>
+    <div class="calc-box">Average = total pipelined time / number of tasks<br>= 210 min / 4 = 52.5 min &lt; 90 min</div>
+    <div class="choice">A) 40 minutes</div>
+    <div class="choice">B) 52.5 minutes</div>
+    <div class="choice">C) 90 minutes</div>
+    <div class="choice">D) 30 minutes</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q39.</strong> The speed-up of pipelined laundry over sequential laundry for the four students is approximately:</p>
+    <div class="calc-box">Speed-up = 360 min / 210 min ≈ 1.71</div>
+    <div class="choice">A) 0.58</div>
+    <div class="choice">B) 4.00</div>
+    <div class="choice">C) 3.00</div>
+    <div class="choice">D) 1.71</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q40.</strong> Five loads go through a laundry with washer = 20 min, dryer = 30 min, folder = 10 min, pipelined as early as possible. The total time is:</p>
+    <div class="calc-box">Sequential = 5 × (20+30+10) = 300 min<br>Pipelined = first load 60 + (5−1) × bottleneck 30 = 60 + 120 = 180 min</div>
+    <div class="choice">A) 180 minutes</div>
+    <div class="choice">B) 210 minutes</div>
+    <div class="choice">C) 150 minutes</div>
+    <div class="choice">D) 300 minutes</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q41.</strong> Pipelining is an implementation technique whereby:</p>
+    <div class="choice">A) Instructions are executed strictly one after another</div>
+    <div class="choice">B) One instruction is split into copies executed on the same data</div>
+    <div class="choice">C) Multiple instructions are overlapped in execution</div>
+    <div class="choice">D) Programs are stored in multiple memories</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q42.</strong> The essence of pipelining is to:</p>
+    <div class="choice">A) Finish each instruction completely before starting the next</div>
+    <div class="choice">B) Start executing one instruction before completing the previous one</div>
+    <div class="choice">C) Execute the same instruction many times</div>
+    <div class="choice">D) Skip the decode phase</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q43.</strong> The significance of pipelining, as stated in the lecture, is to:</p>
+    <div class="choice">A) Make fast CPUs</div>
+    <div class="choice">B) Eliminate the need for a clock</div>
+    <div class="choice">C) Reduce memory size</div>
+    <div class="choice">D) Reduce power to zero</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q44.</strong> The ideal case for pipelining is a balanced pipeline, in which:</p>
+    <div class="choice">A) All pipe stages have equal duration</div>
+    <div class="choice">B) Stages are executed in reverse order</div>
+    <div class="choice">C) There is only one stage</div>
+    <div class="choice">D) Each stage takes a different time</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q45.</strong> In the balanced laundry example each stage takes 40 minutes and there are 3 stages. The unpipelined time for one load is:</p>
+    <div class="calc-box">Unpipelined time = 40 min × 3 stages = 120 min</div>
+    <div class="choice">A) 80 minutes</div>
+    <div class="choice">B) 160 minutes</div>
+    <div class="choice">C) 40 minutes</div>
+    <div class="choice">D) 120 minutes</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q46.</strong> In the balanced laundry (3 stages × 40 min), during time interval T3:</p>
+    <div class="choice">A) D uses the folder, C uses the dryer, and B uses the washer</div>
+    <div class="choice">B) Only A is being processed</div>
+    <div class="choice">C) A uses the washer, B uses the dryer, C uses the folder</div>
+    <div class="choice">D) A uses the folder, B uses the dryer, and C uses the washer</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q47.</strong> For a balanced pipeline, the time per instruction by pipeline equals:</p>
+    <div class="choice">A) Time per instruction on the unpipelined machine + number of pipe stages</div>
+    <div class="choice">B) Number of pipe stages / time per instruction on the unpipelined machine</div>
+    <div class="choice">C) Time per instruction on the unpipelined machine / number of pipe stages</div>
+    <div class="choice">D) Time per instruction on the unpipelined machine × number of pipe stages</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q48.</strong> For a balanced pipeline, the speed-up by the pipeline equals:</p>
+    <div class="choice">A) The square of the number of stages</div>
+    <div class="choice">B) The number of pipe stages</div>
+    <div class="choice">C) The number of tasks</div>
+    <div class="choice">D) The clock period</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q49.</strong> Balanced laundry: 3 stages of 40 min each, 4 loads pipelined. The total time to finish all four loads is:</p>
+    <div class="calc-box">Intervals = k + n − 1 = 3 + 4 − 1 = 6<br>Total = 6 × 40 = 240 min (sequential would be 4 × 120 = 480 min)</div>
+    <div class="choice">A) 480 minutes</div>
+    <div class="choice">B) 240 minutes</div>
+    <div class="choice">C) 120 minutes</div>
+    <div class="choice">D) 160 minutes</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q50.</strong> In the balanced laundry (3 stages × 40 min, 4 loads), during interval T4 the folder, dryer, and washer are used by respectively ______, and in steady state one load completes every ______.</p>
+    <div class="choice">A) C, B, A — 40 min</div>
+    <div class="choice">B) D, C, B — 40 min</div>
+    <div class="choice">C) D, C, B — 120 min</div>
+    <div class="choice">D) B, A, D — 40 min</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q51.</strong> Latency is defined as:</p>
+    <div class="choice">A) The time between moving an instruction one step down the pipeline</div>
+    <div class="choice">B) The time for an instruction to complete</div>
+    <div class="choice">C) Clock cycles per instruction</div>
+    <div class="choice">D) The number of instructions completed per second</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q52.</strong> Throughput of a CPU is:</p>
+    <div class="choice">A) The time for an instruction to complete</div>
+    <div class="choice">B) The number of pipeline stages</div>
+    <div class="choice">C) The number of instructions completed per second</div>
+    <div class="choice">D) Everything in the CPU moving in lockstep</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q53.</strong> The clock cycle is characterized by:</p>
+    <div class="choice">A) Each stage running on its own independent clock</div>
+    <div class="choice">B) Everything in the CPU moves in lockstep, synchronized by the clock</div>
+    <div class="choice">C) Instructions completing at random times</div>
+    <div class="choice">D) The slowest instruction being skipped</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q54.</strong> CPI stands for:</p>
+    <div class="choice">A) Cycles per interrupt</div>
+    <div class="choice">B) Central processing interval</div>
+    <div class="choice">C) Clock cycles per instruction</div>
+    <div class="choice">D) Computations per interval</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q55.</strong> The processor cycle is:</p>
+    <div class="choice">A) The number of instructions completed per second</div>
+    <div class="choice">B) Clock cycles per instruction</div>
+    <div class="choice">C) The time required between moving an instruction one step down the pipeline</div>
+    <div class="choice">D) The time for an instruction to complete</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q56.</strong> A pipeline has a stage (processor cycle) time of 5 ns and is full. Its throughput is:</p>
+    <div class="calc-box">Throughput = 1 / processor cycle = 1 / 5 ns = 0.2 × 10⁹ = 200 million instructions/s</div>
+    <div class="choice">A) 50 million instructions per second</div>
+    <div class="choice">B) 1 billion instructions per second</div>
+    <div class="choice">C) 200 million instructions per second</div>
+    <div class="choice">D) 5 million instructions per second</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q57.</strong> Pipelining mainly improves throughput rather than the latency of a single instruction.</p>
+    <div class="choice">A) <span class="tf-box">TRUE</span></div>
+    <div class="choice">B) <span class="tf-box">FALSE</span></div>
+  </div>
+<div class="question-box">
+    <p><strong>Q58.</strong> Any operation that can be implemented by a pipeline processor must be decomposable into:</p>
+    <div class="choice">A) Independent programs</div>
+    <div class="choice">B) A single indivisible step</div>
+    <div class="choice">C) Suboperations of wildly different complexity</div>
+    <div class="choice">D) A sequence of suboperations of about the same complexity</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q59.</strong> Each segment of a pipeline consists of a combinational circuit Si, which:</p>
+    <div class="choice">A) Holds the intermediate results between stages</div>
+    <div class="choice">B) Performs a suboperation over the data stream flowing through the pipe</div>
+    <div class="choice">C) Generates the common clock</div>
+    <div class="choice">D) Stores the instruction stream</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q60.</strong> The segments of a pipeline are separated by registers Ri, which:</p>
+    <div class="choice">A) Store the whole program</div>
+    <div class="choice">B) Hold the intermediate results between the stages</div>
+    <div class="choice">C) Execute the suboperations</div>
+    <div class="choice">D) Generate the clock signal</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q61.</strong> Information flows between adjacent pipeline stages under the control of:</p>
+    <div class="choice">A) A common clock applied to all the registers simultaneously</div>
+    <div class="choice">B) Software interrupts</div>
+    <div class="choice">C) The slowest task in the pipe</div>
+    <div class="choice">D) Separate clocks for each register</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q62.</strong> The operands pass through the four segments of the pipeline:</p>
+    <div class="choice">A) Only through the segments they need</div>
+    <div class="choice">B) In a fixed sequence</div>
+    <div class="choice">C) In reverse order</div>
+    <div class="choice">D) In any order the clock chooses</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q63.</strong> Six tasks T1 through T6 are executed in a four-segment pipeline. Initially T1 is handled by segment 1. After the first clock:</p>
+    <div class="choice">A) All six tasks are in segment 4</div>
+    <div class="choice">B) T6 enters segment 1</div>
+    <div class="choice">C) Segment 2 is busy with T1, while segment 1 is busy with task T2</div>
+    <div class="choice">D) Segment 1 is idle and T1 is finished</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q64.</strong> In a four-segment pipeline, the first task T1 is completed after:</p>
+    <div class="choice">A) The first clock cycle</div>
+    <div class="choice">B) The second clock cycle</div>
+    <div class="choice">C) The fourth clock cycle</div>
+    <div class="choice">D) The sixth clock cycle</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q65.</strong> Once the pipeline is full, it completes a task every clock cycle, no matter how many segments there are.</p>
+    <div class="choice">A) <span class="tf-box">TRUE</span></div>
+    <div class="choice">B) <span class="tf-box">FALSE</span></div>
+  </div>
+<div class="question-box">
+    <p><strong>Q66.</strong> A k-segment pipeline with clock cycle time tp executes n tasks. The first task T1 requires a time equal to:</p>
+    <div class="choice">A) k·tp</div>
+    <div class="choice">B) (n−1)·tp</div>
+    <div class="choice">C) n·tp</div>
+    <div class="choice">D) tp</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q67.</strong> After the first task completes, the remaining n−1 tasks emerge from the pipe:</p>
+    <div class="choice">A) At the rate of one task per k clock cycles</div>
+    <div class="choice">B) At the rate of one task per clock cycle, completed after (n−1)·tp</div>
+    <div class="choice">C) All at the same time</div>
+    <div class="choice">D) Only after the pipe is emptied and refilled</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q68.</strong> Four segments execute six tasks. The time required to complete all the operations is:</p>
+    <div class="calc-box">Cycles = k + n − 1 = 4 + 6 − 1 = 9 clock cycles</div>
+    <div class="choice">A) 9 clock cycles</div>
+    <div class="choice">B) 10 clock cycles</div>
+    <div class="choice">C) 24 clock cycles</div>
+    <div class="choice">D) 6 clock cycles</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q69.</strong> A 6-segment pipeline with tp = 3 ns executes only 1 task. The total time is:</p>
+    <div class="calc-box">Total = tp(k+n−1) = 3 × (6+1−1) = 3 × 6 = 18 ns</div>
+    <div class="choice">A) 18 ns</div>
+    <div class="choice">B) 6 ns</div>
+    <div class="choice">C) 3 ns</div>
+    <div class="choice">D) 21 ns</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q70.</strong> A 5-segment pipeline executes 2 tasks. The total number of clock cycles required is:</p>
+    <div class="calc-box">Cycles = k + n − 1 = 5 + 2 − 1 = 6 cycles</div>
+    <div class="choice">A) 6 cycles</div>
+    <div class="choice">B) 7 cycles</div>
+    <div class="choice">C) 5 cycles</div>
+    <div class="choice">D) 10 cycles</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q71.</strong> A 4-segment pipeline with tp = 20 ns takes 2060 ns in total. How many tasks were executed?</p>
+    <div class="calc-box">Cycles = 2060 / 20 = 103<br>103 = 4 + n − 1 → n = 100 tasks</div>
+    <div class="choice">A) 51.5 tasks</div>
+    <div class="choice">B) 103 tasks</div>
+    <div class="choice">C) 100 tasks</div>
+    <div class="choice">D) 99 tasks</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q72.</strong> A 6-segment pipeline needs 25 clock cycles in total. The number of tasks executed is:</p>
+    <div class="calc-box">25 = 6 + n − 1 → n = 25 − 5 = 20 tasks</div>
+    <div class="choice">A) 31 tasks</div>
+    <div class="choice">B) 25 tasks</div>
+    <div class="choice">C) 20 tasks</div>
+    <div class="choice">D) 19 tasks</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q73.</strong> A non-pipeline unit takes time tn to complete each task. The total time for n tasks is:</p>
+    <div class="choice">A) n·tn</div>
+    <div class="choice">B) tn / n</div>
+    <div class="choice">C) tn + n</div>
+    <div class="choice">D) tn^(n)</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q74.</strong> The speedup of pipeline processing over equivalent non-pipeline processing is defined by the ratio:</p>
+    <div class="choice">A) Number of tasks / number of segments</div>
+    <div class="choice">B) Non-pipeline time / pipeline time = n·tn / [tp·(k+n−1)]</div>
+    <div class="choice">C) Pipeline time / non-pipeline time</div>
+    <div class="choice">D) Clock period / task time</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q75.</strong> As the number of tasks n becomes much larger than k−1, k+n−1 approaches n, and the speedup approaches:</p>
+    <div class="choice">A) tn / tp</div>
+    <div class="choice">B) k</div>
+    <div class="choice">C) 1</div>
+    <div class="choice">D) n</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q76.</strong> With tn = k·tp, the speedup for n tasks in a k-segment pipeline is:</p>
+    <div class="calc-box">S = n·tn / [tp(k+n−1)], with tn = k·tp<br>S = n·k·tp / [tp(k+n−1)] = n·k / (k+n−1)</div>
+    <div class="choice">A) (k+n−1) / (n·k)</div>
+    <div class="choice">B) k / n</div>
+    <div class="choice">C) n / k</div>
+    <div class="choice">D) n·k / (k+n−1)</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q77.</strong> Example: tp = 20 ns, k = 4 segments, n = 100 tasks. The pipeline system takes:</p>
+    <div class="calc-box">Pipeline time = (4 + 100 − 1) × 20 = 103 × 20 = 2060 ns</div>
+    <div class="choice">A) 8000 ns</div>
+    <div class="choice">B) 2000 ns</div>
+    <div class="choice">C) 80 ns</div>
+    <div class="choice">D) 2060 ns</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q78.</strong> In the same example (tp = 20 ns, k = 4, n = 100, tn = k·tp = 80 ns), a non-pipeline system requires:</p>
+    <div class="calc-box">Non-pipeline time = n × tn = 100 × 80 = 8000 ns</div>
+    <div class="choice">A) 103 ns</div>
+    <div class="choice">B) 8000 ns</div>
+    <div class="choice">C) 800 ns</div>
+    <div class="choice">D) 2060 ns</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q79.</strong> In the same example, the speedup ratio S equals approximately:</p>
+    <div class="calc-box">S = 8000 / 2060 ≈ 3.88 (approaches k = 4 as n increases)</div>
+    <div class="choice">A) 0.26</div>
+    <div class="choice">B) 103</div>
+    <div class="choice">C) 4.00</div>
+    <div class="choice">D) 3.88</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q80.</strong> If instead tn = 60 ns with tp = 20 ns, the (limiting) speedup becomes:</p>
+    <div class="calc-box">S → tn / tp = 60 / 20 = 3</div>
+    <div class="choice">A) 3</div>
+    <div class="choice">B) 60</div>
+    <div class="choice">C) 1.5</div>
+    <div class="choice">D) 4</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q81.</strong> A 5-segment pipeline has tp = 10 ns and tn = 50 ns, executing n = 50 tasks. The speedup is approximately:</p>
+    <div class="calc-box">Pipeline = tp(k+n−1) = 10 × 54 = 540 ns<br>Non-pipeline = n·tn = 50 × 50 = 2500 ns<br>S = 2500 / 540 ≈ 4.63</div>
+    <div class="choice">A) 0.22</div>
+    <div class="choice">B) 5.00</div>
+    <div class="choice">C) 2.50</div>
+    <div class="choice">D) 4.63</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q82.</strong> An 8-segment pipeline has tp = 4 ns and tn = 32 ns, executing n = 1000 tasks. The speedup is approximately:</p>
+    <div class="calc-box">Pipeline = 4 × (8+1000−1) = 4 × 1007 = 4028 ns<br>Non-pipeline = 1000 × 32 = 32000 ns<br>S = 32000 / 4028 ≈ 7.94</div>
+    <div class="choice">A) 7.94</div>
+    <div class="choice">B) 8.00</div>
+    <div class="choice">C) 4.00</div>
+    <div class="choice">D) 0.13</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q83.</strong> Consider a processor using a pipeline with four segments and a clock cycle time of 10 ns to execute a program with 200 instructions, where tn = k·tp. Total time to complete n tasks using a k-segment pipeline is calculated by the formula:</p>
+    <div class="choice">A) [k·tp + (n − 1)·tp]</div>
+    <div class="choice">B) [k·tp + (n − tp)]</div>
+    <div class="choice">C) [k·tp + n·tp]</div>
+    <div class="choice">D) None of these</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q84.</strong> Total time to complete 200 instructions using a 4-segment pipeline with tp = 10 ns = ______</p>
+    <div class="calc-box">Total = tp(k+n−1) = 10 × (4 + 200 − 1) = 10 × 203</div>
+    <div class="choice">A) 203</div>
+    <div class="choice">B) 2030</div>
+    <div class="choice">C) 230</div>
+    <div class="choice">D) 2040</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q85.</strong> Total time to complete the 200 instructions using a nonpipelined processor (tn = k·tp = 40 ns) = ______</p>
+    <div class="calc-box">Nonpipelined total = n·tn = 200 × 40</div>
+    <div class="choice">A) 4000</div>
+    <div class="choice">B) 1200</div>
+    <div class="choice">C) 8000</div>
+    <div class="choice">D) 2000</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q86.</strong> For the same example (pipelined 2030 ns, nonpipelined 8000 ns), the speedup ratio S = ______</p>
+    <div class="calc-box">S = 8000 / 2030</div>
+    <div class="choice">A) 8.69</div>
+    <div class="choice">B) 1</div>
+    <div class="choice">C) 3</div>
+    <div class="choice">D) 3.94</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q87.</strong> If we assume tn = 80 ns (tp = 10 ns, k = 4, n = 200), the speedup becomes approximately ______</p>
+    <div class="calc-box">Nonpipelined = 200 × 80 = 16000 ns; pipelined = 2030 ns; S = 16000 / 2030</div>
+    <div class="choice">A) 1</div>
+    <div class="choice">B) 2</div>
+    <div class="choice">C) 8</div>
+    <div class="choice">D) 4</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q88.</strong> A 4-segment pipeline executes 100 tasks with S ≈ 3.88 instead of 4 mainly because:</p>
+    <div class="choice">A) Tasks are executed in reverse order</div>
+    <div class="choice">B) The clock is too fast</div>
+    <div class="choice">C) The pipeline needs k−1 extra cycles to fill, which are not amortized over infinitely many tasks</div>
+    <div class="choice">D) The registers hold intermediate results</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q89.</strong> One reason a pipeline cannot operate at its maximum theoretical rate is:</p>
+    <div class="choice">A) Registers eliminate all waiting</div>
+    <div class="choice">B) Different segments may take different times to complete their suboperation</div>
+    <div class="choice">C) The clock cycle can be shorter than every segment delay</div>
+    <div class="choice">D) All segments always take exactly the same time</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q90.</strong> The clock cycle of a pipeline must be chosen to equal:</p>
+    <div class="choice">A) The sum of all segment delays</div>
+    <div class="choice">B) The time delay of the fastest segment</div>
+    <div class="choice">C) The average delay of all segments</div>
+    <div class="choice">D) The time delay of the segment with the maximum propagation time</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q91.</strong> A 4-segment pipeline has segment delays 10, 20, 15, and 25 ns. The clock cycle time tp must be:</p>
+    <div class="calc-box">tp = max(10, 20, 15, 25) = 25 ns</div>
+    <div class="choice">A) 25 ns</div>
+    <div class="choice">B) 70 ns</div>
+    <div class="choice">C) 17.5 ns</div>
+    <div class="choice">D) 10 ns</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q92.</strong> For the pipeline with segment delays 10, 20, 15, 25 ns (tn = 70 ns, tp = 25 ns), the limiting speedup for very many tasks is:</p>
+    <div class="calc-box">S → tn / tp = 70 / 25 = 2.80 &lt; k = 4</div>
+    <div class="choice">A) 2.80</div>
+    <div class="choice">B) 1.75</div>
+    <div class="choice">C) 4.00</div>
+    <div class="choice">D) 0.36</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q93.</strong> It is not always correct to assume that a non-pipe circuit has the same time delay as an equivalent pipeline circuit.</p>
+    <div class="choice">A) <span class="tf-box">TRUE</span></div>
+    <div class="choice">B) <span class="tf-box">FALSE</span></div>
+  </div>
+<div class="question-box">
+    <p><strong>Q94.</strong> The two areas of computer design where the pipeline organization is applicable are:</p>
+    <div class="choice">A) Arithmetic pipeline and instruction pipeline</div>
+    <div class="choice">B) Memory pipeline and cache pipeline</div>
+    <div class="choice">C) Control pipeline and data pipeline</div>
+    <div class="choice">D) Input pipeline and output pipeline</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q95.</strong> An instruction pipeline operates on a stream of instructions by overlapping the:</p>
+    <div class="choice">A) Read, write, and erase phases of memory</div>
+    <div class="choice">B) Input, process, and output phases of a program</div>
+    <div class="choice">C) Fetch, decode, and execute phases of the instruction cycle</div>
+    <div class="choice">D) Wash, dry, and fold phases</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q96.</strong> Which statement correctly compares arithmetic and instruction pipelines?</p>
+    <div class="choice">A) Both overlap fetch, decode, and execute</div>
+    <div class="choice">B) Arithmetic pipeline runs several programs; instruction pipeline splits one operation</div>
+    <div class="choice">C) There is no difference between them</div>
+    <div class="choice">D) Arithmetic pipeline splits one arithmetic operation into suboperations; instruction pipeline overlaps fetch, decode, and execute of an instruction stream</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q97.</strong> In the same diagram, task T6 completes at the end of clock cycle:</p>
+    <div class="calc-box">Total cycles = k + n − 1 = 4 + 6 − 1 = 9</div>
+    <div class="choice">A) 10</div>
+    <div class="choice">B) 6</div>
+    <div class="choice">C) 9</div>
+    <div class="choice">D) 8</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q98.</strong> A 5-stage pipeline has tp = 2 ns. The latency of one instruction and the steady-state throughput are respectively:</p>
+    <div class="calc-box">Latency = k·tp = 5 × 2 = 10 ns<br>Throughput = 1/tp = 1/2 ns = 500 million instructions/s</div>
+    <div class="choice">A) 10 ns and 500 million/s</div>
+    <div class="choice">B) 2 ns and 100 million/s</div>
+    <div class="choice">C) 10 ns and 100 million/s</div>
+    <div class="choice">D) 2 ns and 500 million/s</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q99.</strong> An unpipelined machine takes 120 min per instruction. A balanced 3-stage pipeline version has a time per instruction (steady state) of:</p>
+    <div class="calc-box">Time per instruction = 120 / 3 = 40 min</div>
+    <div class="choice">A) 40 minutes</div>
+    <div class="choice">B) 120 minutes</div>
+    <div class="choice">C) 60 minutes</div>
+    <div class="choice">D) 360 minutes</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q100.</strong> Which statement about pipelining is FALSE?</p>
+    <div class="choice">A) Once full, the pipe completes a task every clock cycle</div>
+    <div class="choice">B) Pipelining reduces the latency of each individual instruction</div>
+    <div class="choice">C) Multiple instructions are overlapped in execution</div>
+    <div class="choice">D) The slowest stage determines the finish time</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q101.</strong> A student claims a 4-segment pipeline must always give speedup exactly 4. The claim is wrong because:</p>
+    <div class="choice">A) Speedup depends only on memory size</div>
+    <div class="choice">B) Speedup equals k only in the limit of many tasks and under tn = k·tp with balanced stages; finite n and unequal segment delays keep it below k</div>
+    <div class="choice">C) Pipelines have no segments</div>
+    <div class="choice">D) Speedup can never exceed 1</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q102.</strong> A 4-segment pipeline has segment delays 8, 12, 10, and 20 ns and executes n = 41 tasks. The pipelined time and the speedup over a nonpipelined unit (tn = sum of delays) are approximately:</p>
+    <div class="calc-box">tp = max delay = 20 ns; tn = 8+12+10+20 = 50 ns<br>Pipelined = tp(k+n−1) = 20 × 44; Nonpipelined = 41 × 50</div>
+    <div class="choice">A) 880 ns and 2.33</div>
+    <div class="choice">B) 2050 ns and 1.00</div>
+    <div class="choice">C) 820 ns and 2.50</div>
+    <div class="choice">D) 880 ns and 4.00</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q103.</strong> Six loads go through a laundry with washer = 25 min, dryer = 35 min, folder = 15 min, pipelined as early as possible. The total pipelined time and the speedup over sequential laundry are:</p>
+    <div class="calc-box">One load = 25+35+15 = 75 min; bottleneck = dryer 35 min<br>Pipelined = 75 + (6−1) × 35; Sequential = 6 × 75</div>
+    <div class="choice">A) 450 min and 1.00</div>
+    <div class="choice">B) 250 min and 1.80</div>
+    <div class="choice">C) 210 min and 2.14</div>
+    <div class="choice">D) 285 min and 1.58</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q104.</strong> A pipeline with tp = 5 ns executes n = 96 tasks in a total of 500 ns. The number of segments k and the theoretical maximum speedup are:</p>
+    <div class="calc-box">Cycles = 500 / 5 = 100 = k + n − 1 = k + 95</div>
+    <div class="choice">A) k = 4, maximum speedup 4</div>
+    <div class="choice">B) k = 5, maximum speedup 5</div>
+    <div class="choice">C) k = 6, maximum speedup 6</div>
+    <div class="choice">D) k = 5, maximum speedup 96</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q105.</strong> A 4-segment pipeline with tn = k·tp must achieve a speedup of exactly S = 3.2. The number of tasks n required is:</p>
+    <div class="calc-box">S = n·k / (k+n−1) → 3.2 = 4n / (n+3)</div>
+    <div class="choice">A) 8 tasks</div>
+    <div class="choice">B) 10 tasks</div>
+    <div class="choice">C) 12 tasks</div>
+    <div class="choice">D) 16 tasks</div>
+  </div>
+<div class="question-box">
+    <p><strong>Q106.</strong> A 6-segment pipeline has tp = 4 ns and executes 200 tasks. Its total time, single-task latency, and steady-state throughput are respectively:</p>
+    <div class="calc-box">Total = tp(k+n−1) = 4 × 205; Latency = k·tp; Throughput = 1/tp</div>
+    <div class="choice">A) 820 ns, 24 ns, 250 million/s</div>
+    <div class="choice">B) 800 ns, 4 ns, 250 million/s</div>
+    <div class="choice">C) 820 ns, 24 ns, 41.7 million/s</div>
+    <div class="choice">D) 4800 ns, 24 ns, 250 million/s</div>
+  </div>
+
+  <div class="section-divider">Answer Key — Lecture 1: Pipelining Introduction</div>
+
+<div class="answer-section">
+    <p><strong>Q1</strong> | [A]</p>
+    <div class="answer-correct">Slide 2: 'Execution of Concurrent Events in the computing process to achieve faster Computational Speed.'</div>
+    <div class="answer-wrong">Why B is wrong: That is serial/sequential execution, the opposite of concurrent events. | Why C is wrong: Raising clock frequency is a different speed-up technique, not parallel processing. | Why D is wrong: Data replication is not the definition given; the focus is concurrent execution.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q2</strong> | [C]</p>
+    <div class="answer-correct">Slide 2 defines throughput exactly as 'the amount of processing that can be done during a given interval of time.'</div>
+    <div class="answer-wrong">Why A is wrong: Memory size does not measure processing done per unit time. | Why B is wrong: Processor count is hardware, not the amount of processing per interval. | Why D is wrong: That is latency (Slide 36), not throughput.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q3</strong> | [B]</p>
+    <div class="answer-correct">Slide 2: 'technological developments have reduced hardware costs to the point where parallel processing techniques are economically feasible.'</div>
+    <div class="answer-wrong">Why A is wrong: Hardware still costs money; it became cheaper, not free. | Why C is wrong: Program length is not the reason given. | Why D is wrong: Memory is still required.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q4</strong> | [D]</p>
+    <div class="answer-correct">Slide 3: lower level = 'Serial Shift register VS parallel load registers'; higher level = multiple functional units.</div>
+    <div class="answer-wrong">Why A is wrong: Multiprocessors are a high-level organization, not the lower-level example. | Why B is wrong: GPUs are high-level SIMD systems, not the lower-level register example. | Why C is wrong: That is the higher level of complexity in Slide 3.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q5</strong> | [B]</p>
+    <div class="answer-correct">Slide 3: higher level = 'Multiple functional units that perform identical or different operations at the same time.'</div>
+    <div class="answer-wrong">Why A is wrong: That describes parallel load registers, the lower-level example. | Why C is wrong: Serial shifting is the non-parallel side of the lower-level contrast. | Why D is wrong: Single instruction fetch is ordinary sequential operation.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q6</strong> | [B]</p>
+    <div class="answer-correct">Slide 4 lists exactly: internal organization, interconnection structure, and flow of information.</div>
+    <div class="answer-wrong">Why A is wrong: Software layers are not the viewpoints listed. | Why C is wrong: These are performance parameters, not the classification viewpoints named. | Why D is wrong: Physical properties are not the classification bases given.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q7</strong> | [D]</p>
+    <div class="answer-correct">Slide 4: The classification is by 'the number of instructions and data items that are manipulated at the same time.'</div>
+    <div class="answer-wrong">Why A is wrong: Clock speed is not the basis of this taxonomy. | Why B is wrong: User count plays no role in the classification. | Why C is wrong: Cache size is not the criterion.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q8</strong> | [B]</p>
+    <div class="answer-correct">Slide 5: 'The sequence of instructions read from the memory → instruction stream.'</div>
+    <div class="answer-wrong">Why A is wrong: No 'address stream' term is defined for this. | Why C is wrong: The data stream is the operations performed on the data in the processor. | Why D is wrong: No 'control stream' term is defined for this.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q9</strong> | [C]</p>
+    <div class="answer-correct">Slide 5: 'The operations performed on the data in the processor → a data stream.'</div>
+    <div class="answer-wrong">Why A is wrong: The memory hierarchy is a storage organization, not a stream. | Why B is wrong: The program counter holds an address, not the stream of data operations. | Why D is wrong: The instruction stream is the sequence of instructions read from memory.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q10</strong> | [B]</p>
+    <div class="answer-correct">Slide 5 states this verbatim: 'Parallel processing may occur in the instruction stream, in the data stream, or in both.'</div>
+    <div class="answer-wrong">Why A is wrong: It is not restricted to the data stream. | Why C is wrong: It is not restricted to the instruction stream. | Why D is wrong: Parallelism is about the streams, not memory alone.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q11</strong> | [C]</p>
+    <div class="answer-correct">Slide 6: architecture 'can be divided into 4 types: SISD, SIMD, MISD, MIMD.'</div>
+    <div class="answer-wrong">Why A is wrong: Two types would omit two of the four combinations. | Why B is wrong: There are four combinations of single/multiple instruction and data streams. | Why D is wrong: Only four combinations exist.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q12</strong> | [D]</p>
+    <div class="answer-correct">Slide 8 describes SISD exactly this way; all single-processor systems are SISD.</div>
+    <div class="answer-wrong">Why A is wrong: SIMD applies one instruction to multiple data items. | Why B is wrong: MIMD has multiple processors on different data. | Why C is wrong: MISD has multiple processors on a single data set.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q13</strong> | [D]</p>
+    <div class="answer-correct">Slide 7: SISD is 'a single computer containing a control unit, a processor unit, and a memory unit.'</div>
+    <div class="answer-wrong">Why A is wrong: Multiple control units contradicts the single-instruction-stream idea. | Why B is wrong: Many processing units under one control unit is SIMD. | Why C is wrong: Several computers is a multicomputer (MIMD) organization.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q14</strong> | [C]</p>
+    <div class="answer-correct">Slide 7: 'Parallel processing in this case may be achieved by means of multiple functional units or by pipeline processing.'</div>
+    <div class="answer-wrong">Why A is wrong: Broadcasting one instruction to many processors is SIMD. | Why B is wrong: Multiple instruction streams would make it MISD/MIMD, not SISD. | Why D is wrong: Several programs at once is MIMD.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q15</strong> | [A]</p>
+    <div class="answer-correct">Slide 8 states: 'All single-processor systems are SISD.'</div>
+    <div class="answer-wrong">Why B is wrong: The statement is given explicitly; a single processor means one instruction stream and one data stream.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q16</strong> | [A]</p>
+    <div class="answer-correct">Slide 8 (SISD): 'Pipelining can be implemented, but only one instruction will be executed at a time.'</div>
+    <div class="answer-wrong">Why B is wrong: SIMD executes one instruction on multiple data items. | Why C is wrong: MISD uses multiple processors on one data set. | Why D is wrong: MIMD executes several different instructions at the same time.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q17</strong> | [D]</p>
+    <div class="answer-correct">Slide 9 lists exactly these SISD advantages, disadvantage, and uses.</div>
+    <div class="answer-wrong">Why A is wrong: That pairing belongs to SIMD (Slide 13). | Why B is wrong: That pairing belongs to MISD (Slide 16). | Why C is wrong: That pairing belongs to MIMD (Slide 19).</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q18</strong> | [D]</p>
+    <div class="answer-correct">Slide 10: SIMD 'includes many processing units under the supervision of a common control unit.'</div>
+    <div class="answer-wrong">Why A is wrong: Separate computers form a multicomputer (MIMD). | Why B is wrong: That is SISD. | Why C is wrong: Many control units on one data set would be MISD-like, not SIMD.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q19</strong> | [C]</p>
+    <div class="answer-correct">Slide 10: processors 'receive the same instruction from the control unit but operate on different items of data.'</div>
+    <div class="answer-wrong">Why A is wrong: Same instruction on the same data is not SIMD; that wastes the multiple units. | Why B is wrong: Processors operate on data, not on instructions. | Why D is wrong: Processors must operate on data to do useful work.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q20</strong> | [D]</p>
+    <div class="answer-correct">Slide 11: 'Modern GPUs, containing Vector processors and array processors, are commonly SIMD systems.'</div>
+    <div class="answer-wrong">Why A is wrong: GPU cores execute the same instruction on different data, which is SIMD. | Why B is wrong: A GPU has many processing units, not a single one. | Why C is wrong: MISD is only of theoretical interest; GPUs are practical SIMD.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q21</strong> | [B]</p>
+    <div class="answer-correct">Slide 11: 'These instructions can be performed sequentially, taking advantage of pipelining, or in parallel using multiple processors.'</div>
+    <div class="answer-wrong">Why A is wrong: Parallel execution with multiple processors is also possible. | Why C is wrong: Pipelining and multiple processors are both mentioned. | Why D is wrong: SIMD operates on multiple data items.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q22</strong> | [B]</p>
+    <div class="answer-correct">Slide 12 gives 'SIMD Example - moving a game character' with the same X+2, Y−1 update applied to many data items.</div>
+    <div class="answer-wrong">Why A is wrong: MISD is multiple processors on a single data set. | Why C is wrong: MIMD would run different instructions on different data, not the same update everywhere. | Why D is wrong: One instruction on one data item would move only one object.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q23</strong> | [D]</p>
+    <div class="answer-correct">Slide 13 lists exactly these SIMD advantage, disadvantage, and uses.</div>
+    <div class="answer-wrong">Why A is wrong: That pairing belongs to MISD (Slide 16). | Why B is wrong: That pairing belongs to MIMD (Slide 19). | Why C is wrong: That pairing belongs to SISD (Slide 9).</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q24</strong> | [A]</p>
+    <div class="answer-correct">Slide 14 states this verbatim.</div>
+    <div class="answer-wrong">Why B is wrong: The slide explicitly says no practical MISD system has been constructed.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q25</strong> | [A]</p>
+    <div class="answer-correct">Slide 15: MISD is 'where multiple processors work on the same data set, performing the same instructions at the same time.'</div>
+    <div class="answer-wrong">Why B is wrong: Different data independently is MIMD. | Why C is wrong: One broadcast instruction to many units is SIMD. | Why D is wrong: Different programs at once is MIMD.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q26</strong> | [B]</p>
+    <div class="answer-correct">Slide 16 lists exactly these MISD advantage, disadvantage, and use.</div>
+    <div class="answer-wrong">Why A is wrong: That pairing belongs to SISD (Slide 9). | Why C is wrong: That pairing belongs to SIMD (Slide 13). | Why D is wrong: That pairing belongs to MIMD (Slide 19).</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q27</strong> | [A]</p>
+    <div class="answer-correct">Slide 17: MIMD is 'a computer system capable of processing several programs at the same time.'</div>
+    <div class="answer-wrong">Why B is wrong: Sequential-only execution is SISD. | Why C is wrong: Many processors on a single data set is MISD. | Why D is wrong: That is SIMD.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q28</strong> | [C]</p>
+    <div class="answer-correct">Slide 17: 'Most multiprocessor and multicomputer systems can be classified in this category [MIMD].'</div>
+    <div class="answer-wrong">Why A is wrong: MISD is theoretical; real multiprocessors are MIMD. | Why B is wrong: Their processors run different instructions, so not SIMD. | Why D is wrong: Multiprocessors have multiple instruction streams, so not SISD.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q29</strong> | [A]</p>
+    <div class="answer-correct">Slide 18: processors operate on different data 'either independently or as part of shared memory space.'</div>
+    <div class="answer-wrong">Why B is wrong: MIMD has multiple instruction streams, not a single one. | Why C is wrong: A common control unit broadcasting one instruction is SIMD. | Why D is wrong: The theoretical organization is MISD, not MIMD.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q30</strong> | [C]</p>
+    <div class="answer-correct">Slide 19 lists exactly these MIMD advantage, disadvantage, and uses.</div>
+    <div class="answer-wrong">Why A is wrong: That pairing belongs to SIMD (Slide 13). | Why B is wrong: That pairing belongs to SISD (Slide 9). | Why D is wrong: That pairing belongs to MISD (Slide 16).</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q31</strong> | [B]</p>
+    <div class="answer-correct">Slide 21: 'The washer takes 30 mins, dryer 40 mins, and folder 20 mins.'</div>
+    <div class="answer-wrong">Why A is wrong: Dryer and folder times are swapped. | Why C is wrong: This rotates the three times into the wrong stages. | Why D is wrong: Washer and dryer times are swapped.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q32</strong> | [D]</p>
+    <div class="answer-correct">Slides 22–23: each load takes 30+40+20 = 90 min; 4 × 90 = 360 min = 6 hours.</div>
+    <div class="answer-wrong">Why A is wrong: 4 hours would be 60 min per load, ignoring part of the 90 min. | Why C is wrong: 3.5 hours is the pipelined time, not the sequential time.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q33</strong> | [C]</p>
+    <div class="answer-correct">Slide 23: 'after A uses the washer, B can immediately start washing without further waiting.'</div>
+    <div class="answer-wrong">Why A is wrong: Stage dependency requires washing before drying. | Why B is wrong: B's clothes are not washed or dried yet, so folding is impossible. | Why D is wrong: Waiting for A to finish everything is the sequential scheme.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q34</strong> | [B]</p>
+    <div class="answer-correct">Slides 24–25: pipelined laundry takes 3.5 hours (210 min), much shorter than the 6-hour sequential time.</div>
+    <div class="answer-wrong">Why A is wrong: 4.5 hours overestimates; overlapping saves more. | Why D is wrong: 6 hours is the sequential time.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q35</strong> | [C]</p>
+    <div class="answer-correct">Slides 24–26 list: a task has a series of stages; stage dependency (wash before dry); parallel use of different resources speeds up; the slowest stage determines the finish time.</div>
+    <div class="answer-wrong">Why A is wrong: Simultaneously using different resources accelerates execution (Slide 26). | Why B is wrong: It is the slowest stage, not the fastest, that determines the finish time. | Why D is wrong: Dependency fixes the order: wash must precede dry, dry must precede fold.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q36</strong> | [D]</p>
+    <div class="answer-correct">Slide 26: 'the slowest stage determines the finish time... the dryer takes the longest time of 40 mins... the dryer decides when the last task will finish.'</div>
+    <div class="answer-wrong">Why A is wrong: Stages are unequal, so the slowest dominates. | Why B is wrong: The washer is faster than the dryer, so it sometimes waits. | Why C is wrong: The folder is the fastest stage and often idle.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q37</strong> | [C]</p>
+    <div class="answer-correct">Slides 27–28: an individual task doesn't become faster; one load still takes 30+40+20 = 90 min (the slide's '110' is an arithmetic slip; 30+40+20 = 90).</div>
+    <div class="answer-wrong">Why A is wrong: 52.5 min is the average time per task over all four, not one task's time. | Why B is wrong: 40 min is only the dryer stage. | Why D is wrong: 210 min is the total for all four loads pipelined.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q38</strong> | [B]</p>
+    <div class="answer-correct">Slide 27: average = 3.5×60/4 = 52.5 min, which is less than the 90 min unpipelined time.</div>
+    <div class="answer-wrong">Why A is wrong: 40 min is the bottleneck stage time, not the average over 4 tasks. | Why C is wrong: 90 min is the unpipelined per-task time. | Why D is wrong: 30 min is only the washer stage.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q39</strong> | [D]</p>
+    <div class="answer-correct">Speed-up = sequential time / pipelined time = 360 / 210 ≈ 1.71 (Slides 23 and 25).</div>
+    <div class="answer-wrong">Why A is wrong: 0.58 is the inverse ratio (210/360), which would mean pipelining is slower. | Why B is wrong: 4 would require finishing in 90 min total, impossible since one load alone takes 90 min. | Why C is wrong: 3 would require the pipelined time to be 120 min; unequal stages prevent reaching the number of stages.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q40</strong> | [A]</p>
+    <div class="answer-correct">First load: 20+30+10 = 60 min. The dryer (30 min) is the bottleneck, so each later load adds 30 min: 60 + 4×30 = 180 min.</div>
+    <div class="answer-wrong">Why B is wrong: 210 min adds a full extra bottleneck interval. | Why C is wrong: 150 min ignores that the first load needs its full 60 min before the bottleneck rate applies. | Why D is wrong: 300 min is the sequential time (5 × 60).</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q41</strong> | [C]</p>
+    <div class="answer-correct">Slide 29: 'An implementation technique whereby multiple instructions are overlapped in execution. e.g., B wash while A dry.'</div>
+    <div class="answer-wrong">Why A is wrong: That is sequential execution, the opposite of overlapping. | Why B is wrong: Copies on the same data describes MISD-like redundancy, not pipelining. | Why D is wrong: Multiple memories is a memory organization, not pipelining.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q42</strong> | [B]</p>
+    <div class="answer-correct">Slide 29: 'Essence: Start executing one instruction before completing the previous one.'</div>
+    <div class="answer-wrong">Why A is wrong: That is sequential execution, the opposite of pipelining. | Why C is wrong: Repetition is not the essence; overlapping different instructions is. | Why D is wrong: No phase is skipped; phases are overlapped.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q43</strong> | [A]</p>
+    <div class="answer-correct">Slide 29: 'Significance: Make fast CPUs.'</div>
+    <div class="answer-wrong">Why B is wrong: Pipeline stages are synchronized by a common clock (Slide 39). | Why C is wrong: Pipelining targets speed, not memory size. | Why D is wrong: Pipelining does not eliminate power consumption.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q44</strong> | [A]</p>
+    <div class="answer-correct">Slide 31: 'The ideal case for pipelining is a balanced pipeline. In a balanced pipeline, all pipe stages have equal duration.'</div>
+    <div class="answer-wrong">Why B is wrong: Stage order is fixed by dependency. | Why C is wrong: One stage means no pipelining at all. | Why D is wrong: Unequal stages waste time waiting for the slowest (Slide 49).</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q45</strong> | [D]</p>
+    <div class="answer-correct">Slides 30–31: unpipelined laundry time = 40 × 3 = 120 min.</div>
+    <div class="answer-wrong">Why A is wrong: 80 min counts only two of the three stages. | Why B is wrong: 160 min counts four stages instead of three. | Why C is wrong: 40 min is a single stage.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q46</strong> | [D]</p>
+    <div class="answer-correct">Slide 32: 'In T3, A uses the folder, B uses the dryer, while C uses the washer. Starting from T3, all resources are fully used.'</div>
+    <div class="answer-wrong">Why A is wrong: That is the T4 situation, one interval later. | Why B is wrong: By T3 three tasks overlap; A alone was only T1. | Why C is wrong: This reverses the stage order of A and C.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q47</strong> | [C]</p>
+    <div class="answer-correct">Slides 32 and 35: 'Time per instruction by pipeline = Time per instr on unpipelined machine / Number of pipe stages.'</div>
+    <div class="answer-wrong">Why A is wrong: Adding stages to a time mixes units and contradicts the stated property. | Why B is wrong: This inverts the ratio and gives a rate-like quantity, not a time. | Why D is wrong: Multiplying would make the pipeline slower, not faster.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q48</strong> | [B]</p>
+    <div class="answer-correct">Slides 32 and 35: 'Speed up by pipeline = Number of pipe stages' (in the ideal balanced case).</div>
+    <div class="answer-wrong">Why A is wrong: No squaring appears; the ideal speed-up is exactly the stage count. | Why C is wrong: Task count affects how closely the maximum is approached, not the ideal value. | Why D is wrong: Clock period is a time, not a dimensionless speed-up.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q49</strong> | [B]</p>
+    <div class="answer-correct">Cycles needed = k + n − 1 = 3 + 4 − 1 = 6 intervals × 40 min = 240 min (Slides 30–35, 43).</div>
+    <div class="answer-wrong">Why A is wrong: 480 min is the sequential time (4 × 120). | Why C is wrong: 120 min is one load unpipelined. | Why D is wrong: 160 min is only 4 intervals; the pipe needs 3 intervals to fill/drain around the 4 tasks.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q50</strong> | [B]</p>
+    <div class="answer-correct">Slides 30–35: at T4, D is in the folder, C in the dryer, B in the washer (A already finished); one task completes per 40 min stage time.</div>
+    <div class="answer-wrong">Why A is wrong: That was the T3 arrangement. | Why C is wrong: 120 min is the unpipelined time per load, not the completion interval. | Why D is wrong: Tasks move forward wash → dry → fold, so this order is impossible.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q51</strong> | [B]</p>
+    <div class="answer-correct">Slide 36: 'Latency: the time for an instruction to complete.'</div>
+    <div class="answer-wrong">Why A is wrong: That is the processor cycle. | Why C is wrong: That is CPI. | Why D is wrong: That is throughput.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q52</strong> | [C]</p>
+    <div class="answer-correct">Slide 36: 'Throughput of a CPU: the number of instructions completed per second.'</div>
+    <div class="answer-wrong">Why A is wrong: That is latency. | Why B is wrong: Stage count is pipeline depth, not a rate. | Why D is wrong: Lockstep movement describes the clock cycle.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q53</strong> | [B]</p>
+    <div class="answer-correct">Slide 36: 'Clock cycle: everything in the CPU moves in lockstep; synchronized by the clock.'</div>
+    <div class="answer-wrong">Why A is wrong: Stages share a common clock (Slide 39), not independent clocks. | Why C is wrong: Completions are synchronized to clock edges. | Why D is wrong: No instruction is skipped because it is slow.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q54</strong> | [C]</p>
+    <div class="answer-correct">Slide 36: 'CPI: clock cycles per instruction.'</div>
+    <div class="answer-wrong">Why A is wrong: Interrupts are not part of the definition. | Why B is wrong: No such term is defined. | Why D is wrong: The expansion given is clock cycles per instruction.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q55</strong> | [C]</p>
+    <div class="answer-correct">Slide 36: 'Processor Cycle: the time required between moving an instruction one step down the pipeline.'</div>
+    <div class="answer-wrong">Why A is wrong: That is throughput. | Why B is wrong: That is CPI. | Why D is wrong: That is latency.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q56</strong> | [C]</p>
+    <div class="answer-correct">Once full, one instruction completes per processor cycle (Slides 36, 41): throughput = 1 / 5 ns = 200 × 10⁶ per second.</div>
+    <div class="answer-wrong">Why A is wrong: 50 million corresponds to a 20 ns cycle. | Why B is wrong: 1 billion would require a 1 ns cycle. | Why D is wrong: 5 million would correspond to a 200 ns cycle.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q57</strong> | [A]</p>
+    <div class="answer-correct">Slides 27–28 and 36: an individual task doesn't become faster (latency unchanged), but completions per unit time (throughput) increase.</div>
+    <div class="answer-wrong">Why B is wrong: The laundry example shows exactly this: one load still takes 90 min, yet average time falls to 52.5 min.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q58</strong> | [D]</p>
+    <div class="answer-correct">Slide 37: 'Any operation that can be decomposed into a sequence of suboperations of about the same complexity can be implemented by a pipeline processor.'</div>
+    <div class="answer-wrong">Why A is wrong: Independent programs describe MIMD, not pipeline decomposition. | Why B is wrong: An indivisible step cannot be split across segments. | Why C is wrong: Very unequal suboperations waste time waiting for the slowest segment (Slide 49).</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q59</strong> | [B]</p>
+    <div class="answer-correct">Slide 39: 'Each segment consists of a combinational circuit Si; that performs a suboperation over the data stream flowing through the pipe.'</div>
+    <div class="answer-wrong">Why A is wrong: Holding intermediate results is the job of registers Ri. | Why C is wrong: The common clock controls the registers; Si does not generate it. | Why D is wrong: Si processes data, it does not store instructions.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q60</strong> | [B]</p>
+    <div class="answer-correct">Slide 39: 'The segments are separated by registers Ri; which hold the intermediate results between the stages' — like the person carrying clothes to the next laundry stage.</div>
+    <div class="answer-wrong">Why A is wrong: Registers hold intermediate results, not the program. | Why C is wrong: Suboperations are performed by the combinational circuits Si. | Why D is wrong: The common clock is applied to the registers; they do not generate it.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q61</strong> | [A]</p>
+    <div class="answer-correct">Slide 39: 'Information flows between adjacent stages under the control of a common clock applied to all the registers simultaneously.'</div>
+    <div class="answer-wrong">Why B is wrong: Flow is clock-driven, not interrupt-driven. | Why C is wrong: Tasks do not control information flow between stages. | Why D is wrong: All registers share one clock, keeping stages in lockstep.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q62</strong> | [B]</p>
+    <div class="answer-correct">Slide 39: 'The operands pass through all four segments in a fixed sequence.'</div>
+    <div class="answer-wrong">Why A is wrong: Operands pass through all segments. | Why C is wrong: Operands move forward through the segments. | Why D is wrong: The sequence is fixed, not chosen per operand.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q63</strong> | [C]</p>
+    <div class="answer-correct">Slide 41: 'After the first clock, segment 2 is busy with T1, while segment 1 is busy with task T2.'</div>
+    <div class="answer-wrong">Why A is wrong: Tasks advance one segment per clock; none can jump to segment 4. | Why B is wrong: T6 enters only after T2–T5 have entered, one per clock. | Why D is wrong: T1 needs four clocks to finish; segment 1 immediately takes T2.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q64</strong> | [C]</p>
+    <div class="answer-correct">Slide 41: 'the first task T1 is completed after the fourth clock cycle' — one cycle per segment.</div>
+    <div class="answer-wrong">Why A is wrong: After one clock T1 has only finished segment 1. | Why B is wrong: After two clocks T1 is only halfway through. | Why D is wrong: Six clocks is when T3 completes; T1 finishes at clock 4.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q65</strong> | [A]</p>
+    <div class="answer-correct">Slide 41: 'From then on, the pipe completes a task every clock cycle... once the pipeline is full, it takes only one clock period to obtain an output.'</div>
+    <div class="answer-wrong">Why B is wrong: This is stated explicitly; depth affects fill time, not the steady-state completion rate.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q66</strong> | [A]</p>
+    <div class="answer-correct">Slide 42: 'The first task T1 requires a time equal to k·tp, to complete its operation since there are k segments in the pipe.'</div>
+    <div class="answer-wrong">Why B is wrong: (n−1)·tp is the additional time for the remaining tasks after T1. | Why C is wrong: n·tp would be the time if tasks never overlapped. | Why D is wrong: tp is the time for one segment only.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q67</strong> | [B]</p>
+    <div class="answer-correct">Slide 42: 'The remaining n − 1 tasks emerge from the pipe at the rate of one task per clock cycle and they will be completed after a time equal to (n − 1)·tp.'</div>
+    <div class="answer-wrong">Why A is wrong: One per k cycles would mean no overlap benefit. | Why C is wrong: Tasks emerge one per cycle, not simultaneously. | Why D is wrong: The pipe keeps flowing; it is not emptied between tasks.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q68</strong> | [A]</p>
+    <div class="answer-correct">Slide 44: '4 + (6 − 1) = 9 clock cycles.'</div>
+    <div class="answer-wrong">Why B is wrong: 10 = k+n forgets the −1 in k+n−1. | Why C is wrong: 24 = 4×6 ignores overlapping. | Why D is wrong: 6 counts only the tasks, ignoring the 3 extra fill cycles.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q69</strong> | [A]</p>
+    <div class="answer-correct">Edge case n=1: total = tp·(k+1−1) = k·tp = 6 × 3 = 18 ns; a single task gets no overlap benefit (Slides 42–43).</div>
+    <div class="answer-wrong">Why B is wrong: 6 ns confuses segment count with time. | Why C is wrong: 3 ns is one segment only. | Why D is wrong: 21 ns = tp·(k+n) forgets the −1.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q70</strong> | [A]</p>
+    <div class="answer-correct">Cycles = k+n−1 = 5+2−1 = 6 (Slide 43).</div>
+    <div class="answer-wrong">Why B is wrong: 7 = k+n forgets the −1. | Why C is wrong: 5 cycles finishes only the first task. | Why D is wrong: 10 = k×n ignores overlap.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q71</strong> | [C]</p>
+    <div class="answer-correct">2060 / 20 = 103 cycles = k+n−1 = 4+n−1, so n = 100 (Slides 43, 48).</div>
+    <div class="answer-wrong">Why A is wrong: 51.5 comes from dividing by 40 instead of tp. | Why B is wrong: 103 is the cycle count, not the task count. | Why D is wrong: 99 forgets to add back the fill cycles.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q72</strong> | [C]</p>
+    <div class="answer-correct">25 = k+n−1 = 6+n−1, so n = 20 (Slide 43).</div>
+    <div class="answer-wrong">Why A is wrong: 31 adds k instead of subtracting the fill. | Why B is wrong: 25 is the cycle count; tasks are fewer by k−1. | Why D is wrong: 19 subtracts k without adding back the 1.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q73</strong> | [A]</p>
+    <div class="answer-correct">Slide 45: 'The total time required for n tasks is n·tn.'</div>
+    <div class="answer-wrong">Why B is wrong: Dividing would make more tasks take less time. | Why C is wrong: Adding a count to a time mixes units. | Why D is wrong: No exponent appears in the definition.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q74</strong> | [B]</p>
+    <div class="answer-correct">Slides 45–46: speedup = (time without pipeline) / (time with pipeline) = n·tn / [tp·(k+n−1)].</div>
+    <div class="answer-wrong">Why A is wrong: n/k is not the defined ratio. | Why C is wrong: Inverting the ratio gives a value below 1 for a faster pipeline. | Why D is wrong: tp/tn alone ignores both n and the fill term.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q75</strong> | [A]</p>
+    <div class="answer-correct">Slide 46: for n ≫ k−1 the speedup tends to tn/tp; only with the extra assumption tn = k·tp does this become k (Slide 47).</div>
+    <div class="answer-wrong">Why B is wrong: k is reached only under the assumption tn = k·tp. | Why C is wrong: Speedup approaches its maximum, not 1. | Why D is wrong: Speedup is bounded by tn/tp, it does not grow with n without limit.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q76</strong> | [D]</p>
+    <div class="answer-correct">Slide 47: substituting tn = k·tp into n·tn/[tp·(k+n−1)] gives S = n·k/(k+n−1), approaching k as n grows.</div>
+    <div class="answer-wrong">Why A is wrong: That is the inverse ratio, below 1. | Why B is wrong: k/n shrinks as more tasks are added, the opposite of the real behavior. | Why C is wrong: n/k grows without bound, contradicting the maximum of k.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q77</strong> | [D]</p>
+    <div class="answer-correct">Slide 48: (k+n−1)·tp = (4+99) × 20 = 2060 ns.</div>
+    <div class="answer-wrong">Why A is wrong: 8000 ns is the non-pipeline time. | Why B is wrong: 2000 ns = n·tp ignores the 3 fill cycles (60 ns). | Why C is wrong: 80 ns is the latency of the first task only (k·tp).</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q78</strong> | [B]</p>
+    <div class="answer-correct">Slide 48: non-pipeline time = n·k·tp = 100 × 80 = 8000 ns.</div>
+    <div class="answer-wrong">Why A is wrong: 103 is the pipeline cycle count, not a time. | Why C is wrong: 800 ns drops a factor of 10. | Why D is wrong: 2060 ns is the pipeline time.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q79</strong> | [D]</p>
+    <div class="answer-correct">Slide 48: S = 8000/2060 ≈ 3.88, approaching 4 as n increases.</div>
+    <div class="answer-wrong">Why A is wrong: 0.26 is the inverse ratio 2060/8000. | Why B is wrong: 103 is the number of pipeline clock cycles. | Why C is wrong: 4.00 is only the limit as n → ∞; with n = 100 the fill cycles keep it below 4.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q80</strong> | [A]</p>
+    <div class="answer-correct">Slide 48: 'If we assume that tn = 60 ns, the speedup becomes 60/20 = 3.'</div>
+    <div class="answer-wrong">Why B is wrong: 60 is tn itself, not a ratio. | Why C is wrong: 1.5 would come from 60/40, using the wrong tp. | Why D is wrong: 4 would require tn = k·tp = 80 ns.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q81</strong> | [D]</p>
+    <div class="answer-correct">Pipeline time = 10×(5+50−1) = 540 ns; non-pipeline = 50×50 = 2500 ns; S = 2500/540 ≈ 4.63.</div>
+    <div class="answer-wrong">Why A is wrong: 0.22 is the inverse ratio. | Why B is wrong: 5.00 is only the limit as n → ∞. | Why C is wrong: 2.50 halves the correct value.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q82</strong> | [A]</p>
+    <div class="answer-correct">Pipeline time = 4×(8+1000−1) = 4028 ns; non-pipeline = 1000×32 = 32000 ns; S = 32000/4028 ≈ 7.94, close to the maximum k = 8.</div>
+    <div class="answer-wrong">Why B is wrong: 8.00 is the limit; finite n keeps S slightly below k. | Why C is wrong: 4.00 ignores half the segments. | Why D is wrong: 0.13 is roughly the inverse ratio.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q83</strong> | [A]</p>
+    <div class="answer-correct">Slide 43: total time = [k·tp + (n − 1)·tp] = tp(k+n−1).</div>
+    <div class="answer-wrong">Why B is wrong: Subtracting tp (a time) from n (a count) mixes units. | Why C is wrong: It forgets the −1; the first task already accounts for the fill. | Why D is wrong: The correct formula is given in A.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q84</strong> | [B]</p>
+    <div class="answer-correct">Slides 43 and 48: total = tp(k+n−1) = 10 × 203 = 2030 ns.</div>
+    <div class="answer-wrong">Why A is wrong: 203 is the cycle count, not the time in ns. | Why C is wrong: 230 drops a digit from 2030. | Why D is wrong: 2040 = 10 × (k+n) forgets the −1.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q85</strong> | [C]</p>
+    <div class="answer-correct">Slides 45 and 48: nonpipelined total = n·tn = 200 × 40 = 8000 ns.</div>
+    <div class="answer-wrong">Why A is wrong: 4000 uses tn = 20 ns instead of 40 ns. | Why B is wrong: 1200 does not equal 200 × 40. | Why D is wrong: 2000 = n·tp ignores that each task takes tn = k·tp.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q86</strong> | [D]</p>
+    <div class="answer-correct">Slides 45–48: S = nonpipelined time / pipelined time = 8000/2030 ≈ 3.94, below the maximum k = 4.</div>
+    <div class="answer-wrong">Why A is wrong: 8.69 exceeds the theoretical maximum speedup k = 4. | Why B is wrong: S = 1 would mean no speedup at all. | Why C is wrong: 3 is the limiting speedup only when tn = 60 ns and tp = 20 ns (Slide 48).</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q87</strong> | [C]</p>
+    <div class="answer-correct">Slides 46 and 48: S = 16000/2030 ≈ 7.88 ≈ 8, approaching the limit tn/tp = 80/10 = 8.</div>
+    <div class="answer-wrong">Why A is wrong: S = 1 means no benefit, contradicting the times. | Why B is wrong: 2 is far below 16000/2030. | Why D is wrong: 4 = k is the limit only when tn = k·tp = 40 ns, not 80 ns.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q88</strong> | [C]</p>
+    <div class="answer-correct">Slides 43–48: total cycles = k+n−1, so the k−1 fill cycles keep S = nk/(k+n−1) below k for finite n.</div>
+    <div class="answer-wrong">Why A is wrong: Task order is fixed forward through the segments. | Why B is wrong: Clock speed scales both times and cancels in the ratio. | Why D is wrong: Registers are necessary for pipelining, not the reason S < k.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q89</strong> | [B]</p>
+    <div class="answer-correct">Slide 49: 'Different segments may take different times to complete their suboperation.'</div>
+    <div class="answer-wrong">Why A is wrong: Faster segments waste time waiting for the next clock. | Why C is wrong: The clock must equal the maximum segment delay, so it cannot be shorter. | Why D is wrong: Equal segment times is the ideal balanced case, not the general reality.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q90</strong> | [D]</p>
+    <div class="answer-correct">Slide 49: 'The clock cycle must be chosen to equal the time delay of the segment with the maximum propagation time.'</div>
+    <div class="answer-wrong">Why A is wrong: The sum is the unpipelined latency, not the clock period. | Why B is wrong: A clock set by the fastest segment would cut off slower segments mid-operation. | Why C is wrong: An average would still be shorter than the slowest segment.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q91</strong> | [A]</p>
+    <div class="answer-correct">tp equals the maximum segment delay (Slide 49): max(10, 20, 15, 25) = 25 ns.</div>
+    <div class="answer-wrong">Why B is wrong: 70 ns is the sum of delays (unpipelined latency), not the clock period. | Why C is wrong: 17.5 ns is the average, still below the 25 ns segment. | Why D is wrong: 10 ns is the fastest segment; slower segments would be cut off.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q92</strong> | [A]</p>
+    <div class="answer-correct">Limiting speedup = tn/tp = 70/25 = 2.8, below k = 4 because the clock is set by the slowest segment (Slides 46, 49).</div>
+    <div class="answer-wrong">Why B is wrong: 1.75 uses tp = 40 ns, which is not the maximum delay. | Why C is wrong: 4.00 assumes a balanced pipeline with tn = k·tp; here k·tp = 100 ≠ 70. | Why D is wrong: 0.36 is the inverse ratio 25/70.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q93</strong> | [A]</p>
+    <div class="answer-correct">Slide 49 states this verbatim as another reason the maximum rate may not be reached.</div>
+    <div class="answer-wrong">Why B is wrong: The slide explicitly warns against this assumption.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q94</strong> | [A]</p>
+    <div class="answer-correct">Slide 50: 'There are two areas... An arithmetic pipeline... An instruction pipeline...'</div>
+    <div class="answer-wrong">Why B is wrong: Memory/cache pipelining is not the pair named. | Why C is wrong: Control/data are streams in the instruction/data classification, not the two pipeline areas. | Why D is wrong: Input/output is not the pair named.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q95</strong> | [C]</p>
+    <div class="answer-correct">Slide 50: 'An instruction pipeline operates on a stream of instructions by overlapping the fetch, decode, and execute phases of the instruction cycle.'</div>
+    <div class="answer-wrong">Why A is wrong: Memory phases are not the instruction cycle phases named. | Why B is wrong: Input/process/output is too generic and not what the slide states. | Why D is wrong: Wash/dry/fold is the laundry analogy, not instruction phases.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q96</strong> | [D]</p>
+    <div class="answer-correct">Slide 50 defines the two areas exactly this way.</div>
+    <div class="answer-wrong">Why A is wrong: Only the instruction pipeline overlaps those phases. | Why B is wrong: This swaps the two definitions (and several programs is MIMD). | Why C is wrong: The slide distinguishes them by what flows through the pipe.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q97</strong> | [C]</p>
+    <div class="answer-correct">Slide 44: total cycles = 4 + (6−1) = 9, and T6 is the last task to emerge.</div>
+    <div class="answer-wrong">Why A is wrong: 10 = k+n forgets the −1. | Why B is wrong: Cycle 6 is when T6 only finishes segment 1. | Why D is wrong: At cycle 8 T6 is in segment 3.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q98</strong> | [A]</p>
+    <div class="answer-correct">Latency = k·tp = 5 × 2 = 10 ns (Slides 36, 42); once full, one completion per tp, so throughput = 1/2 ns = 500 million/s.</div>
+    <div class="answer-wrong">Why B is wrong: Both values confuse latency with the stage time. | Why C is wrong: 100 million/s would correspond to one completion per 10 ns, confusing latency with throughput. | Why D is wrong: 2 ns is one stage time, not the full instruction latency.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q99</strong> | [A]</p>
+    <div class="answer-correct">Slide 35: time per instruction by pipeline = unpipelined time / number of stages = 120/3 = 40 min.</div>
+    <div class="answer-wrong">Why B is wrong: 120 min is the unpipelined time and the latency, not the steady-state rate. | Why C is wrong: 60 min divides by 2 instead of 3 stages. | Why D is wrong: 360 min multiplies by the stage count instead of dividing.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q100</strong> | [B]</p>
+    <div class="answer-correct">Slides 27–28: an individual task doesn't become faster; pipelining improves throughput/average time, not single-instruction latency.</div>
+    <div class="answer-wrong">Why A is wrong: This is stated on Slide 41, so it is true. | Why C is wrong: This is the definition of pipelining (Slide 29), so it is true. | Why D is wrong: This is the laundry observation (Slide 26), so it is true.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q101</strong> | [B]</p>
+    <div class="answer-correct">Slides 46–49: S = n·tn/[tp(k+n−1)] approaches k only as n grows, assuming tn = k·tp; unequal delays set tp by the slowest segment and reduce the limit to tn/tp.</div>
+    <div class="answer-wrong">Why A is wrong: Memory size does not appear in the speedup formula. | Why C is wrong: A k-segment pipeline by definition has segments. | Why D is wrong: Pipelining does speed up throughput, so S exceeds 1.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q102</strong> | [A]</p>
+    <div class="answer-correct">Slides 43, 46, 49: tp = maximum delay = 20 ns, so pipelined time = 20 × (4+41−1) = 880 ns; nonpipelined = 41 × 50 = 2050 ns; S = 2050/880 ≈ 2.33.</div>
+    <div class="answer-wrong">Why B is wrong: 2050 ns is the nonpipelined time. | Why C is wrong: 820 ns uses k+n−2 cycles. | Why D is wrong: S = k = 4 needs balanced stages and tn = k·tp; unequal delays cap S at tn/tp = 2.5.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q103</strong> | [B]</p>
+    <div class="answer-correct">Slides 24–27: first load takes 75 min, each later load adds the bottleneck (dryer) time 35 min: total = 75 + 5×35 = 250 min; sequential = 450 min; speedup = 450/250 = 1.80.</div>
+    <div class="answer-wrong">Why A is wrong: 450 min is the sequential time. | Why C is wrong: 210 min adds only about four bottleneck intervals. | Why D is wrong: 285 min adds six bottleneck intervals instead of five.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q104</strong> | [B]</p>
+    <div class="answer-correct">Slides 43 and 47: cycles = 500/5 = 100 = k+96−1, so k = 5; the theoretical maximum speedup is k = 5.</div>
+    <div class="answer-wrong">Why A is wrong: k = 4 gives 99 cycles = 495 ns, not 500 ns. | Why C is wrong: k = 6 gives 101 cycles = 505 ns. | Why D is wrong: Maximum speedup is k, not the number of tasks.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q105</strong> | [C]</p>
+    <div class="answer-correct">Slide 47: S = nk/(k+n−1). With k = 4: 3.2 = 4n/(n+3) → 3.2n + 9.6 = 4n → 0.8n = 9.6 → n = 12 tasks.</div>
+    <div class="answer-wrong">Why A is wrong: n = 8 gives S = 32/11 ≈ 2.91. | Why B is wrong: n = 10 gives S = 40/13 ≈ 3.08. | Why D is wrong: n = 16 gives S = 64/19 ≈ 3.37, above 3.2.</div>
+  </div>
+<div class="answer-section">
+    <p><strong>Q106</strong> | [A]</p>
+    <div class="answer-correct">Slides 36, 41–43: total = 4 × (6+200−1) = 820 ns; latency = k·tp = 24 ns; once full one task completes per tp, so throughput = 1/4 ns = 250 million/s.</div>
+    <div class="answer-wrong">Why B is wrong: 800 ns ignores the 5 fill cycles and 4 ns is the stage time, not latency. | Why C is wrong: 41.7 million/s = 1/24 ns uses latency instead of tp. | Why D is wrong: 4800 ns = n·k·tp is the nonpipelined time.</div>
+  </div>
+
+<style>
+.choice{cursor:pointer}
+.choice.picked-correct{background:#dcfce7!important;border:1px solid #22c55e;color:#14532d;font-weight:700}
+.choice.picked-wrong{background:#fef2f2!important;border:1px solid #ef4444;color:#7f1d1d;font-weight:700}
+.choice.reveal-correct{background:#dcfce7!important;border:1px dashed #22c55e;color:#14532d}
+.explain-box{display:none;margin-top:10px;background:#f0fdf4;border:1px solid #86efac;border-radius:6px;padding:10px 14px;font-size:10pt}
+.explain-box.show{display:block}
+.explain-box .verdict{font-weight:800;margin-bottom:6px}
+.diff-badge{display:inline-block;padding:1px 10px;border-radius:999px;font-size:8.5pt;font-weight:700;margin-inline-start:8px;vertical-align:middle}
+.diff-easy{background:#dcfce7;color:#14532d}.diff-med{background:#fef3c7;color:#92400e}.diff-hard{background:#fee2e2;color:#7f1d1d}
+#score-bar{position:fixed;top:0;left:0;right:0;z-index:999;background:#0f172a;color:#f8fafc;text-align:center;padding:8px;font-family:'Segoe UI',Arial,sans-serif;font-size:14px}
+#score-bar button{margin-inline-start:10px;padding:3px 12px;border-radius:6px;border:0;background:#3b82f6;color:#fff;cursor:pointer}
+@media print{#score-bar{display:none}.explain-box{display:block}}
+</style>
+<script>
+(function(){
+  var sections=[].slice.call(document.querySelectorAll('.answer-section'));
+  var answers=sections.map(function(s){
+    var m=s.textContent.match(/Q\s*\d+\s*\|\s*\[?([A-D])\]?/);
+    return m?m[1]:null;
+  });
+  var bar=document.createElement('div');bar.id='score-bar';
+  bar.innerHTML='النتيجة: <span id="sc">0</span> صح من <span id="dn">0</span> &nbsp;|&nbsp; اختار الإجابة وهيظهر الشرح ومكانها في السلايد<button id="rst">ابدأ من الأول</button><button id="key">إظهار/إخفاء مفتاح الإجابات</button>';
+  document.body.appendChild(bar);
+  document.body.style.paddingTop='46px';
+  sections.forEach(function(s){s.style.display='none';});
+  document.querySelectorAll('.section-divider').forEach(function(d){
+    if(/answer key/i.test(d.textContent)) d.style.display='none';
+  });
+  var keyShown=false;
+  document.getElementById('key').addEventListener('click',function(){
+    keyShown=!keyShown;
+    sections.forEach(function(s){s.style.display=keyShown?'':'none';});
+    document.querySelectorAll('.section-divider').forEach(function(d){
+      if(/answer key/i.test(d.textContent)) d.style.display=keyShown?'':'none';
+    });
+  });
+  var correct=0,done=0;
+  document.querySelectorAll('.question-box').forEach(function(box,idx){
+    var ans=answers[idx]; if(!ans) return;
+    var choices=box.querySelectorAll('.choice');
+    var exp=document.createElement('div');exp.className='explain-box';
+    box.appendChild(exp);
+    choices.forEach(function(ch,i){
+      var letter='ABCD'[i];
+      ch.addEventListener('click',function(){
+        if(box.dataset.done) return;
+        box.dataset.done='1'; done++;
+        var ok=(letter===ans);
+        if(ok){ch.classList.add('picked-correct');correct++;}
+        else{ch.classList.add('picked-wrong');
+          choices.forEach(function(c2,j){if('ABCD'[j]===ans)c2.classList.add('reveal-correct');});}
+        exp.innerHTML='<div class="verdict">'+(ok?'✅ صح! أحسنت':'❌ غلط، الصح '+ans)+'</div>'+sections[idx].innerHTML;
+        exp.classList.add('show');
+        document.getElementById('sc').textContent=correct;
+        document.getElementById('dn').textContent=done;
+      });
+    });
+  });
+  document.getElementById('rst').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>

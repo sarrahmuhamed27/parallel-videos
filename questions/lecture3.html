@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="data:,">
+  <title>CS471 Parallel Processing — Lecture 3: Processor Performance Equations and Pipeline Hazards</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    @page { size: A4; margin: 18mm; }
+    * { box-sizing: border-box; }
+    html { color-scheme: light; }
+    body { font-family: 'Segoe UI', 'Cairo', Arial, sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.65; font-size: 10.5pt; max-width: 174mm; margin: 0 auto; padding: 12mm; }
+    .header-box { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #f8fafc; padding: 18px 22px; border-radius: 10px; text-align: center; margin-bottom: 20px; }
+    .header-box h2 { margin: 0 0 8px; font-size: 20pt; line-height: 1.3; }
+    .header-box p { margin: 0; }
+    .section-divider { border-top: 2px solid #3b82f6; border-bottom: 1px solid #cbd5e1; padding: 10px 0; margin: 20px 0 14px 0; font-weight: 700; color: #1e40af; font-size: 11pt; text-transform: uppercase; letter-spacing: 0.04em; }
+    .question-box { background: #ffffff; border: 1px solid #e2e8f0; border-left: 3px solid #3b82f6; border-radius: 6px; padding: 12px 16px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); overflow-wrap: anywhere; }
+    .question-box p { margin: 0 0 8px; }
+    .choice { padding: 4px 10px; margin: 2px 0; border-radius: 3px; }
+    .choice:hover { background: #f1f5f9; }
+    .tf-box { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 4px; padding: 4px 8px; display: inline-block; font-weight: 600; color: #92400e; }
+    .calc-box { background: #faf5ff; border: 1px solid #d8b4fe; border-radius: 6px; padding: 12px 16px; margin: 8px 0; font-family: 'Courier New', monospace; font-size: 9.5pt; overflow-wrap: anywhere; }
+    .svg-diagram-box { background: #ffffff; border: 2px solid #0284c7; border-radius: 8px; padding: 14px 16px; margin: 10px 0; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.15); }
+    .svg-diagram-box .diagram-title { font-weight: 700; color: #0c4a6e; font-size: 9.5pt; margin-bottom: 10px; border-bottom: 1px dashed #bae6fd; padding-bottom: 6px; text-align: center; }
+    .svg-diagram-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+    .svg-diagram-box .diagram-caption { font-size: 9pt; color: #64748b; text-align: center; margin-top: 8px; font-style: italic; }
+    .table-wrap { margin: 10px 0; }
+    .timing-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 8.5pt; text-align: center; }
+    .timing-table caption { font-weight: 700; color: #1e40af; padding: 6px; text-align: left; }
+    .timing-table th, .timing-table td { border: 1px solid #cbd5e1; padding: 5px 3px; overflow-wrap: anywhere; }
+    .timing-table thead th { background: #dbeafe; color: #1e3a8a; }
+    .timing-table tbody th { background: #eff6ff; color: #1e40af; text-align: left; }
+    .answer-section { background: #f0fdf4; border: 1px solid #86efac; border-radius: 6px; padding: 10px 14px; margin: 6px 0; overflow-wrap: anywhere; }
+    .answer-section p { margin: 0 0 6px; }
+    .answer-correct { background: #dcfce7; border-left: 3px solid #22c55e; padding: 6px 10px; margin: 4px 0; border-radius: 0 4px 4px 0; color: #14532d; }
+    .answer-wrong { background: #fef2f2; border-left: 3px solid #ef4444; padding: 6px 10px; margin: 4px 0; border-radius: 0 4px 4px 0; color: #7f1d1d; }
+    .step-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 8px 12px; margin: 6px 0; font-family: 'Courier New', monospace; font-size: 10pt; }
+    @media (max-width: 640px) {
+      body { padding: 16px 12px calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); font-size: 11pt; }
+      .header-box { padding: 16px 12px; }
+      .header-box h2 { font-size: 18pt; }
+      .question-box { padding: 12px; }
+      .choice { padding: 6px 8px; }
+      .timing-table { font-size: 7pt; }
+      .timing-table th, .timing-table td { padding: 4px 1px; }
+      .svg-diagram-box { padding: 10px 6px; }
+    }
+    @media print {
+      body { background: #ffffff; padding: 0; font-size: 10pt; }
+      .header-box, .question-box, .calc-box, .svg-diagram-box, .answer-section, .answer-correct, .answer-wrong, .section-divider, .timing-table th, .timing-table td { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .question-box, .calc-box, .svg-diagram-box, .answer-section { page-break-inside: avoid; break-inside: avoid; }
+      .choice:hover { background: transparent; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header-box">
+    <h2>CS471 Parallel Processing — Lecture 3: Processor Performance Equations and Pipeline Hazards</h2>
+    <p>Easy • Medium • Hard (سهل • متوسط • صعب) | Answer Key Included</p>
+  </div>
+
+  <div class="section-divider">Questions</div>
+  <div class="question-box">
+    <p><strong>Q1.</strong> Essentially all computers in the processor performance model are constructed using a clock running at a constant rate.</p>
+    <div class="choice">A) <span class="tf-box">TRUE</span></div>
+    <div class="choice">B) <span class="tf-box">FALSE</span></div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q2.</strong> Which expression gives CPU time for a program directly from its total clock cycles?</p>
+    <div class="choice">A) Instruction count ÷ clock cycle time</div>
+    <div class="choice">B) CPI ÷ clock cycle time</div>
+    <div class="choice">C) CPU clock cycles ÷ clock cycle time</div>
+    <div class="choice">D) CPU clock cycles × clock cycle time</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q3.</strong> A program uses 800 million CPU clock cycles and the clock cycle time is 2.5 ns. What is its CPU time?</p>
+    <div class="choice">A) 2.0 s</div>
+    <div class="choice">B) 320 million s</div>
+    <div class="choice">C) 0.32 s</div>
+    <div class="choice">D) 2.5 s</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q4.</strong> CPI is defined as:</p>
+    <div class="choice">A) Instruction count ÷ CPU clock cycles</div>
+    <div class="choice">B) Clock cycle time ÷ instruction count</div>
+    <div class="choice">C) CPU clock cycles ÷ instruction count</div>
+    <div class="choice">D) CPU time ÷ clock cycle time</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q5.</strong> A program executes 2.4×10<sup>9</sup> instructions in 3.6×10<sup>9</sup> clock cycles. Its CPI is:</p>
+    <div class="choice">A) 1.20</div>
+    <div class="choice">B) 1.50</div>
+    <div class="choice">C) 6.00</div>
+    <div class="choice">D) 0.67</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q6.</strong> If IC = 5×10<sup>8</sup> instructions and CPI = 2.2, how many CPU clock cycles are required?</p>
+    <div class="choice">A) 1.10×10<sup>8</sup></div>
+    <div class="choice">B) 1.10×10<sup>9</sup></div>
+    <div class="choice">C) 2.27×10<sup>8</sup></div>
+    <div class="choice">D) 7.20×10<sup>8</sup></div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q7.</strong> Which is the complete processor performance equation in terms of IC, CPI, and clock cycle time?</p>
+    <div class="choice">A) CPU time = IC ÷ CPI × clock cycle time</div>
+    <div class="choice">B) CPU time = CPI ÷ (IC × clock cycle time)</div>
+    <div class="choice">C) CPU time = IC × clock cycle time ÷ CPI</div>
+    <div class="choice">D) CPU time = IC × CPI × clock cycle time</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q8.</strong> A program has IC = 2×10<sup>9</sup>, CPI = 1.5, and a 0.5 ns clock cycle. Its CPU time is:</p>
+    <div class="choice">A) 1.50 s</div>
+    <div class="choice">B) 1.00 s</div>
+    <div class="choice">C) 3.00 s</div>
+    <div class="choice">D) 0.75 s</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q9.</strong> Average instruction time is calculated as:</p>
+    <div class="choice">A) Clock cycle time ÷ CPI</div>
+    <div class="choice">B) CPI ÷ clock cycle time</div>
+    <div class="choice">C) CPI × clock cycle time</div>
+    <div class="choice">D) IC × CPI</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q10.</strong> If CPI = 2.4 and the clock cycle is 0.75 ns, the average instruction time is:</p>
+    <div class="choice">A) 0.31 ns</div>
+    <div class="choice">B) 3.15 ns</div>
+    <div class="choice">C) 1.80 ns</div>
+    <div class="choice">D) 3.20 ns</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q11.</strong> When instruction classes have different CPIs, total CPU clock cycles are:</p>
+    <div class="choice">A) Σ(IC<sub>i</sub> + CPI<sub>i</sub>)</div>
+    <div class="choice">B) Σ(IC<sub>i</sub> × CPI<sub>i</sub>)</div>
+    <div class="choice">C) (ΣIC<sub>i</sub>) ÷ (ΣCPI<sub>i</sub>)</div>
+    <div class="choice">D) Σ(IC<sub>i</sub> ÷ CPI<sub>i</sub>)</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q12.</strong> A program executes 600 ALU instructions with CPI 1, 300 branch instructions with CPI 2, and 100 memory instructions with CPI 5. Total clock cycles equal:</p>
+    <div class="choice">A) 2,600</div>
+    <div class="choice">B) 1,000</div>
+    <div class="choice">C) 1,300</div>
+    <div class="choice">D) 1,700</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q13.</strong> Average CPI for an instruction mix is:</p>
+    <div class="choice">A) Σ[(IC<sub>i</sub>/IC) × CPI<sub>i</sub>]</div>
+    <div class="choice">B) Σ[CPI<sub>i</sub> ÷ (IC<sub>i</sub>/IC)]</div>
+    <div class="choice">C) (ΣCPI<sub>i</sub>) ÷ IC</div>
+    <div class="choice">D) Σ(IC<sub>i</sub> × IC) ÷ CPI<sub>i</sub></div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q14.</strong> An instruction mix is 50% CPI 1, 30% CPI 2, and 20% CPI 4. Average CPI is:</p>
+    <div class="choice">A) 2.33</div>
+    <div class="choice">B) 7.00</div>
+    <div class="choice">C) 1.40</div>
+    <div class="choice">D) 1.90</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q15.</strong> An instruction mix is 60% CPI 1, 25% CPI 3, and 15% CPI 5. Average CPI is:</p>
+    <div class="choice">A) 2.10</div>
+    <div class="choice">B) 9.00</div>
+    <div class="choice">C) 1.65</div>
+    <div class="choice">D) 3.00</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q16.</strong> Average instruction time for a mix can be written as:</p>
+    <div class="choice">A) Clock cycle ÷ average CPI</div>
+    <div class="choice">B) IC × average CPI</div>
+    <div class="choice">C) Clock cycle × Σ[(IC<sub>i</sub>/IC) × CPI<sub>i</sub>]</div>
+    <div class="choice">D) Σ(IC<sub>i</sub> × CPI<sub>i</sub>) ÷ clock cycle</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q17.</strong> In Σ(IC<sub>i</sub> × CPI<sub>i</sub>), IC<sub>i</sub> and CPI<sub>i</sub> mean:</p>
+    <div class="choice">A) Clock cycle time and total instruction count</div>
+    <div class="choice">B) Number of executions of instruction/class i and its average cycles per instruction</div>
+    <div class="choice">C) Instruction count divided by CPI and clock frequency</div>
+    <div class="choice">D) Pipeline stalls and ideal CPI</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q18.</strong> If the clock cycle is 2 ns and average CPI is 1.9, average instruction time is:</p>
+    <div class="choice">A) 1.05 ns</div>
+    <div class="choice">B) 3.80 ns</div>
+    <div class="choice">C) 3.90 ns</div>
+    <div class="choice">D) 0.95 ns</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q19.</strong> A program runs for 6 s with CPI = 2 and a 0.5 ns clock cycle. Its instruction count is:</p>
+    <div class="choice">A) 12.0×10<sup>9</sup></div>
+    <div class="choice">B) 6.0×10<sup>9</sup></div>
+    <div class="choice">C) 1.5×10<sup>9</sup></div>
+    <div class="choice">D) 3.0×10<sup>9</sup></div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q20.</strong> A 2 GHz clock has a clock cycle time of:</p>
+    <div class="choice">A) 0.25 ns</div>
+    <div class="choice">B) 1.00 ns</div>
+    <div class="choice">C) 2.00 ns</div>
+    <div class="choice">D) 0.50 ns</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q21.</strong> Consider an unpipelined processor with a 2 ns clock cycle; 5 cycles for ALU, 4 cycles for branches, and 6 cycles for memory operations; relative frequencies are 45%, 10%, and 45%. Average instruction time unpipelined =</p>
+    <div class="choice">A) 4.4 ns</div>
+    <div class="choice">B) 10.7 ns</div>
+    <div class="choice">C) 5.35 ns</div>
+    <div class="choice">D) 15.0 ns</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q22.</strong> For the previous processor, pipelined overhead is 0.2 ns and ideal CPI is 1. Average pipelined instruction time and speedup are:</p>
+    <div class="choice">A) 2.2 ns and 4.86×</div>
+    <div class="choice">B) 2.0 ns and 5.35×</div>
+    <div class="choice">C) 2.2 ns and 0.21×</div>
+    <div class="choice">D) 10.9 ns and 0.98×</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q23.</strong> In the worked pipelining example, which data are used?</p>
+    <div class="choice">A) 1 ns cycle; ALU/branches 4 cycles; memory 5 cycles; frequencies 40%/20%/40%</div>
+    <div class="choice">B) 2 ns cycle; ALU/branches 4 cycles; memory 5 cycles; frequencies 20%/40%/40%</div>
+    <div class="choice">C) 1 ns cycle; all instructions 4 cycles; frequencies 40%/20%/40%</div>
+    <div class="choice">D) 1 ns cycle; ALU/branches 5 cycles; memory 4 cycles; frequencies 40%/20%/40%</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q24.</strong> For that example, average unpipelined instruction time is:</p>
+    <div class="choice">A) 5.0 ns</div>
+    <div class="choice">B) 4.0 ns</div>
+    <div class="choice">C) 4.4 ns</div>
+    <div class="choice">D) 4.2 ns</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q25.</strong> The 0.2 ns pipeline overhead in the example may arise from:</p>
+    <div class="choice">A) A larger instruction count only</div>
+    <div class="choice">B) Removing pipeline registers</div>
+    <div class="choice">C) Stage imbalance, pipeline-register setup, and clock skew</div>
+    <div class="choice">D) Using separate instruction and data caches</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q26.</strong> The ideal CPI on a pipelined processor is almost always 1.</p>
+    <div class="choice">A) <span class="tf-box">TRUE</span></div>
+    <div class="choice">B) <span class="tf-box">FALSE</span></div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q27.</strong> With a 1 ns clock, ideal CPI 1, and 0.2 ns pipeline overhead, average pipelined instruction time is:</p>
+    <div class="choice">A) 1.0 ns</div>
+    <div class="choice">B) 1.2 ns</div>
+    <div class="choice">C) 1.44 ns</div>
+    <div class="choice">D) 0.8 ns</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q28.</strong> The speedup from pipelining in the worked example is approximately:</p>
+    <div class="choice">A) 5.3×</div>
+    <div class="choice">B) 3.2×</div>
+    <div class="choice">C) 4.4×</div>
+    <div class="choice">D) 3.7×</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q29.</strong> If the same example had only 0.1 ns pipeline overhead, the speedup would be:</p>
+    <div class="choice">A) 4.0×</div>
+    <div class="choice">B) 3.7×</div>
+    <div class="choice">C) 4.4×</div>
+    <div class="choice">D) 44.0×</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q30.</strong> A variant has a 2 ns clock; 50% of instructions take 3 cycles and 50% take 6 cycles. Average unpipelined instruction time is:</p>
+    <div class="choice">A) 6.0 ns</div>
+    <div class="choice">B) 18.0 ns</div>
+    <div class="choice">C) 4.5 ns</div>
+    <div class="choice">D) 9.0 ns</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q31.</strong> For the variant in the previous question, pipeline overhead is 0.3 ns and ideal CPI is 1. Pipelined instruction time and speedup are:</p>
+    <div class="choice">A) 2.3 ns and 3.9×</div>
+    <div class="choice">B) 2.3 ns and 0.26×</div>
+    <div class="choice">C) 2.0 ns and 4.5×</div>
+    <div class="choice">D) 4.8 ns and 1.9×</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q32.</strong> An unpipelined processor has a 3 ns clock; ALU, branch, and memory instructions take 5, 4, and 6 cycles with frequencies 45%, 15%, and 40%. With 0.2 ns pipeline overhead and ideal CPI 1, the unpipelined time, pipelined time, and speedup are:</p>
+    <div class="choice">A) 15.75 ns, 3.2 ns, and 4.92×</div>
+    <div class="choice">B) 5.25 ns, 3.2 ns, and 1.64×</div>
+    <div class="choice">C) 15.75 ns, 3.0 ns, and 5.25×</div>
+    <div class="choice">D) 13.5 ns, 3.2 ns, and 4.22×</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q33.</strong> In<div class='calc-box'>LD&nbsp;&nbsp;R1, 0(R2)<br>SUB R4, R1, R5</div>why can the two instructions not be fully pipelined as expected?</p>
+    <div class="choice">A) R1 is ready at the beginning of CC4, but SUB needs it at the end of CC4</div>
+    <div class="choice">B) R2 is overwritten by SUB in CC4</div>
+    <div class="choice">C) R1 is ready at the end of CC4, but SUB needs it at the beginning of CC4</div>
+    <div class="choice">D) Both instructions write R4 in CC4</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q34.</strong> A pipeline hazard is:</p>
+    <div class="choice">A) A clock cycle with no instruction fetch by design</div>
+    <div class="choice">B) A situation preventing the next instruction from executing in its designated clock cycle</div>
+    <div class="choice">C) A register that is written twice</div>
+    <div class="choice">D) Any instruction that uses memory</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q35.</strong> Which matching of hazard classes is correct?</p>
+    <div class="choice">A) Structural = branches; data = resource conflicts; control = data dependency</div>
+    <div class="choice">B) Structural = resource conflicts; data = data dependency; control = PC changes such as branches</div>
+    <div class="choice">C) Structural = PC changes; data = resource conflicts; control = data dependency</div>
+    <div class="choice">D) Structural = data dependency; data = PC changes; control = resource conflicts</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q36.</strong> Two instructions need the same single hardware resource in the same cycle. This is primarily a:</p>
+    <div class="choice">A) Control hazard</div>
+    <div class="choice">B) Data hazard</div>
+    <div class="choice">C) Forwarding hazard</div>
+    <div class="choice">D) Structural hazard</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q37.</strong> When an instruction is stalled, all instructions issued later than it are also stalled.</p>
+    <div class="choice">A) <span class="tf-box">TRUE</span></div>
+    <div class="choice">B) <span class="tf-box">FALSE</span></div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q38.</strong> Why must instructions issued earlier than a stalled instruction continue?</p>
+    <div class="choice">A) Otherwise the hazard will never clear</div>
+    <div class="choice">B) To increase the structural hazard</div>
+    <div class="choice">C) To change the PC sooner</div>
+    <div class="choice">D) So new instructions can be fetched during the stall</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q39.</strong> During a pipeline stall, no new instructions are fetched.</p>
+    <div class="choice">A) <span class="tf-box">TRUE</span></div>
+    <div class="choice">B) <span class="tf-box">FALSE</span></div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q40.</strong> A processor has only one register write port but intends two register writes in the same clock cycle. This example illustrates:</p>
+    <div class="choice">A) Ideal pipelining</div>
+    <div class="choice">B) A control hazard</div>
+    <div class="choice">C) A structural hazard</div>
+    <div class="choice">D) A data hazard only</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q41.</strong> For the single-write-port conflict, the immediate solution is to:</p>
+    <div class="choice">A) Forward from MEM/WB to both writers</div>
+    <div class="choice">B) Flush both instructions permanently</div>
+    <div class="choice">C) Stall one instruction until the write port is available</div>
+    <div class="choice">D) Change both destinations to the PC</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q42.</strong> Structural hazards are easy to eliminate by:</p>
+    <div class="choice">A) Removing all pipeline registers</div>
+    <div class="choice">B) Increasing resources, such as separate instruction and data caches</div>
+    <div class="choice">C) Always stalling the earliest instruction</div>
+    <div class="choice">D) Making every CPI equal to zero</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q43.</strong> With one memory port, a load instruction and instruction i+3 conflict in CC4 because:</p>
+    <div class="choice">A) Instruction i+3 writes data memory while the load fetches</div>
+    <div class="choice">B) The load writes a register while i+3 reads the PC</div>
+    <div class="choice">C) Both instructions execute in the ALU</div>
+    <div class="choice">D) The load reads data from memory while i+3 fetches an instruction from memory</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q44.</strong> The solution to the single-memory-port conflict is to:</p>
+    <div class="choice">A) Stall instruction i+3 for one clock cycle, creating a bubble</div>
+    <div class="choice">B) Stall the load in WB for three cycles</div>
+    <div class="choice">C) Forward the fetched instruction from EX/MEM</div>
+    <div class="choice">D) Skip instruction i+3</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q45.</strong> As the memory-conflict bubble passes through the pipeline, what happens in CC8?</p>
+    <div class="choice">A) The load completes again</div>
+    <div class="choice">B) Instruction i+3 is fetched for the first time</div>
+    <div class="choice">C) Two instructions complete</div>
+    <div class="choice">D) No instruction completes</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q46.</strong> The memory-conflict timing figure assumes instructions i+1 and i+2 are:</p>
+    <div class="choice">A) Not memory references</div>
+    <div class="choice">B) Load-use dependent on i+3</div>
+    <div class="choice">C) Branches</div>
+    <div class="choice">D) Memory references</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q47.</strong> In a 5-stage pipeline (IF, ID, EX, MEM, WB), a structural hazard due to a single memory port most commonly occurs between which two stages?</p>
+    <div class="choice">A) EX and MEM</div>
+    <div class="choice">B) ID and EX</div>
+    <div class="choice">C) IF and MEM</div>
+    <div class="choice">D) MEM and WB</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q48.</strong> If unpipelined and pipelined clock cycle times are equal, speedup from pipelining equals:</p>
+    <div class="choice">A) CPI<sub>pipelined</sub> ÷ CPI<sub>unpipelined</sub></div>
+    <div class="choice">B) CPI<sub>unpipelined</sub> − CPI<sub>pipelined</sub></div>
+    <div class="choice">C) CPI<sub>unpipelined</sub> ÷ CPI<sub>pipelined</sub></div>
+    <div class="choice">D) CPI<sub>unpipelined</sub> × CPI<sub>pipelined</sub></div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q49.</strong> Pipelined CPI with stalls is:</p>
+    <div class="choice">A) Stalls per instruction ÷ 1</div>
+    <div class="choice">B) 1 + stalls per instruction</div>
+    <div class="choice">C) Ideal CPI × stalls per instruction</div>
+    <div class="choice">D) 1 − stalls per instruction</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q50.</strong> If there are 0.35 stalls per instruction, CPI<sub>pipelined</sub> is:</p>
+    <div class="choice">A) 2.86</div>
+    <div class="choice">B) 1.35</div>
+    <div class="choice">C) 0.65</div>
+    <div class="choice">D) 1.00</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q51.</strong> If CPI<sub>unpipelined</sub> = 5 and stalls per instruction = 0.5, speedup is approximately:</p>
+    <div class="choice">A) 2.50×</div>
+    <div class="choice">B) 4.50×</div>
+    <div class="choice">C) 10.00×</div>
+    <div class="choice">D) 3.33×</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q52.</strong> If CPI<sub>pipelined</sub> = 1.45, stalls per instruction equal:</p>
+    <div class="choice">A) 0.45</div>
+    <div class="choice">B) 2.45</div>
+    <div class="choice">C) 0.69</div>
+    <div class="choice">D) 1.45</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q53.</strong> A pipeline gives speedup 3× and CPI<sub>pipelined</sub> = 1.25. CPI<sub>unpipelined</sub> is:</p>
+    <div class="choice">A) 4.25</div>
+    <div class="choice">B) 0.42</div>
+    <div class="choice">C) 3.75</div>
+    <div class="choice">D) 2.40</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q54.</strong> Loads are 20% of instructions and half are immediately followed by a dependent instruction causing 1 stall. Structural conflicts also stall 10% of instructions for 1 cycle. If CPI<sub>unpipelined</sub> = 4.8, CPI<sub>pipelined</sub> and speedup are:</p>
+    <div class="choice">A) CPI = 1.10; speedup = 4.36×</div>
+    <div class="choice">B) CPI = 1.20; speedup = 4.00×</div>
+    <div class="choice">C) CPI = 1.30; speedup = 3.69×</div>
+    <div class="choice">D) CPI = 0.20; speedup = 24.00×</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q55.</strong> A data hazard occurs when pipelining changes:</p>
+    <div class="choice">A) The opcode size</div>
+    <div class="choice">B) The number of pipeline registers</div>
+    <div class="choice">C) The order of read/write accesses to operands compared with sequential execution</div>
+    <div class="choice">D) The clock frequency</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q56.</strong> For<div class='calc-box'>ADD R1, R2, R3<br>SUB R4, R1, R5<br>AND R6, R1, R7<br>OR&nbsp;&nbsp;R8, R1, R9<br>XOR R10, R1, R11</div>which following instructions have a data hazard on R1 without forwarding?</p>
+    <div class="choice">A) SUB, AND, OR, and XOR</div>
+    <div class="choice">B) SUB and AND</div>
+    <div class="choice">C) Only XOR</div>
+    <div class="choice">D) OR and XOR</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q57.</strong> Why does OR R8,R1,R9 have no hazard after ADD R1,R2,R3?</p>
+    <div class="choice">A) Forwarding from IF/ID supplies R1</div>
+    <div class="choice">B) ADD writes R1 in the second half and OR reads it in the first half</div>
+    <div class="choice">C) OR does not read R1</div>
+    <div class="choice">D) ADD prepares R1 in the first half of the cycle and OR needs it in the second half</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q58.</strong> Using stalls only for<div class='calc-box'>ADD R1,R2,R3<br>SUB R4,R1,R5<br>AND R6,R1,R7<br>OR&nbsp;&nbsp;R8,R1,R9<br>XOR R10,R1,R11</div><div class='table-wrap'><table class='timing-table'><caption>Pipeline timing with stalls</caption><thead><tr><th>Instruction</th><th>CC1</th><th>CC2</th><th>CC3</th><th>CC4</th><th>CC5</th><th>CC6</th><th>CC7</th><th>CC8</th></tr></thead><tbody><tr><th>ADD</th><td>IF</td><td>ID</td><td>EX</td><td>MEM</td><td>WB</td><td></td><td></td><td></td></tr><tr><th>SUB</th><td></td><td>IF</td><td>Stall</td><td>Stall</td><td>ID</td><td>EX</td><td>MEM</td><td>WB</td></tr><tr><th>AND</th><td></td><td></td><td>Stall</td><td>Stall</td><td>IF</td><td>ID</td><td>EX</td><td>MEM</td></tr><tr><th>OR</th><td></td><td></td><td>Stall</td><td>Stall</td><td></td><td>IF</td><td>ID</td><td>EX</td></tr></tbody></table></div>How many stall cycles does SUB take?</p>
+    <div class="choice">A) 2</div>
+    <div class="choice">B) 0</div>
+    <div class="choice">C) 1</div>
+    <div class="choice">D) 3</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q59.</strong> In the stall-only solution, the hazard detector is inserted in which stage?</p>
+    <div class="choice">A) MEM</div>
+    <div class="choice">B) WB</div>
+    <div class="choice">C) IF</div>
+    <div class="choice">D) ID (decode)</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q60.</strong> Data hazards can be detected by:</p>
+    <div class="choice">A) Software (compiler) or hardware</div>
+    <div class="choice">B) Neither software nor hardware</div>
+    <div class="choice">C) Only the data memory</div>
+    <div class="choice">D) Only the PC</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q61.</strong> Because stalls hurt performance, preferred alternatives named for data hazards are:</p>
+    <div class="choice">A) More bubbles and fewer registers</div>
+    <div class="choice">B) Removing the ALU and using only memory</div>
+    <div class="choice">C) Forwarding/bypassing and out-of-order execution of independent instructions</div>
+    <div class="choice">D) Increasing opcode size and clock skew</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q62.</strong> Out-of-order execution helps a data hazard mainly because it can:</p>
+    <div class="choice">A) Fetch the same instruction repeatedly until the operand is ready</div>
+    <div class="choice">B) Execute independent later instructions while a dependent instruction waits for its operand</div>
+    <div class="choice">C) Remove the need for pipeline registers</div>
+    <div class="choice">D) Make every instruction finish in the IF stage</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q63.</strong> Forwarding/bypassing works by:</p>
+    <div class="choice">A) Fetching the dependent instruction twice</div>
+    <div class="choice">B) Feeding EX/MEM and MEM/WB pipeline-register results directly to the ALU inputs</div>
+    <div class="choice">C) Delaying the producer until WB</div>
+    <div class="choice">D) Writing every result to data memory before use</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q64.</strong> When forwarding hardware detects a needed previous ALU result, control logic selects:</p>
+    <div class="choice">A) The PC as the ALU input</div>
+    <div class="choice">B) The forwarded result as the ALU input through a multiplexer</div>
+    <div class="choice">C) The stale register-file value</div>
+    <div class="choice">D) The immediate field as both operands</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q65.</strong> For<div class='calc-box'>DADD R1, R2, R3<br>DSUB R4, R1, R5<br>AND&nbsp;&nbsp;R6, R1, R7</div>DADD can provide R1 directly to DSUB through:</p>
+    <div class="choice">A) IF/ID</div>
+    <div class="choice">B) ID/EX</div>
+    <div class="choice">C) The data cache only</div>
+    <div class="choice">D) EX/MEM</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q66.</strong> In the same DADD sequence, DADD can provide R1 to AND through:</p>
+    <div class="choice">A) MEM/WB</div>
+    <div class="choice">B) IF/ID</div>
+    <div class="choice">C) ID/EX</div>
+    <div class="choice">D) EX/MEM</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q67.</strong> Pipeline stages communicate through which registers, in order?</p>
+    <div class="choice">A) PC, ALU, cache, register file</div>
+    <div class="choice">B) ID/EX, IF/ID, MEM/WB, EX/MEM</div>
+    <div class="choice">C) IF/ID, ID/EX, EX/MEM, MEM/WB</div>
+    <div class="choice">D) EX/MEM, MEM/WB, IF/ID, ID/EX</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q68.</strong> ForwardA and ForwardB control ALU operands from which source registers?</p>
+    <div class="choice">A) ForwardA = Rt; ForwardB = Rs</div>
+    <div class="choice">B) ForwardA = Rd; ForwardB = opcode</div>
+    <div class="choice">C) ForwardA = Rs; ForwardB = Rt</div>
+    <div class="choice">D) ForwardA = PC; ForwardB = immediate</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q69.</strong> In the forwarding multiplexers shown below, input selections 0, 1, and 2 mean:<div class='svg-diagram-box'><div class='diagram-title'>Forwarding multiplexers at the ALU inputs</div><svg viewBox='0 0 720 360' role='img' aria-labelledby='fwdTitle fwdDesc' xmlns='http://www.w3.org/2000/svg'><title id='fwdTitle'>ForwardA and ForwardB multiplexer inputs</title><desc id='fwdDesc'>Each ALU input multiplexer can select register file data with 0, MEM WB data with 1, or EX MEM data with 2.</desc><rect x='8' y='8' width='704' height='344' rx='14' fill='#f8fafc'/><text x='28' y='48' font-size='19' font-weight='700' fill='#0c4a6e'>0 — Register file</text><text x='28' y='88' font-size='19' font-weight='700' fill='#7c2d12'>1 — MEM/WB</text><text x='28' y='128' font-size='19' font-weight='700' fill='#831843'>2 — EX/MEM</text><path d='M250 42 H330 M250 82 H330 M250 122 H330' stroke='#64748b' stroke-width='3'/><rect x='330' y='28' width='92' height='116' rx='10' fill='#e0f2fe' stroke='#0284c7' stroke-width='3'/><text x='376' y='80' text-anchor='middle' font-size='18' font-weight='700' fill='#0c4a6e'>MUX</text><text x='376' y='108' text-anchor='middle' font-size='16' fill='#0c4a6e'>ForwardA</text><text x='28' y='205' font-size='19' font-weight='700' fill='#0c4a6e'>0 — Register file</text><text x='28' y='245' font-size='19' font-weight='700' fill='#7c2d12'>1 — MEM/WB</text><text x='28' y='285' font-size='19' font-weight='700' fill='#831843'>2 — EX/MEM</text><path d='M250 199 H330 M250 239 H330 M250 279 H330' stroke='#64748b' stroke-width='3'/><rect x='330' y='185' width='92' height='116' rx='10' fill='#fce7f3' stroke='#db2777' stroke-width='3'/><text x='376' y='237' text-anchor='middle' font-size='18' font-weight='700' fill='#831843'>MUX</text><text x='376' y='265' text-anchor='middle' font-size='16' fill='#831843'>ForwardB</text><path d='M422 86 H515 M422 243 H515' stroke='#334155' stroke-width='4'/><polygon points='515,58 625,105 590,165 625,224 515,271 545,165' fill='#fef3c7' stroke='#d97706' stroke-width='3'/><text x='565' y='172' text-anchor='middle' font-size='24' font-weight='700' fill='#92400e'>ALU</text><text x='470' y='72' font-size='16' fill='#334155'>Rs operand</text><text x='470' y='232' font-size='16' fill='#334155'>Rt operand</text></svg><div class='diagram-caption'>ForwardA selects the Rs operand; ForwardB selects the Rt operand.</div></div></p>
+    <div class="choice">A) 0 = MEM/WB, 1 = EX/MEM, 2 = register file</div>
+    <div class="choice">B) 0 = register file, 1 = MEM/WB, 2 = EX/MEM</div>
+    <div class="choice">C) 0 = immediate, 1 = PC, 2 = data memory</div>
+    <div class="choice">D) 0 = EX/MEM, 1 = register file, 2 = MEM/WB</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q70.</strong> RISC instructions are divided into R, I, and J types, and every instruction starts with:</p>
+    <div class="choice">A) An 8-bit opcode</div>
+    <div class="choice">B) A 4-bit opcode</div>
+    <div class="choice">C) A 5-bit opcode</div>
+    <div class="choice">D) A 6-bit opcode</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q71.</strong> Besides the opcode, an R-type instruction specifies:</p>
+    <div class="choice">A) Three registers, a shift amount field, and a function field</div>
+    <div class="choice">B) Two registers and a 16-bit immediate</div>
+    <div class="choice">C) Only a 26-bit jump target</div>
+    <div class="choice">D) One register and a 26-bit immediate</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q72.</strong> Which pairing is correct?</p>
+    <div class="choice">A) I-type: 26-bit target; J-type: two registers + 16-bit immediate</div>
+    <div class="choice">B) I-type: shamt + funct; J-type: rs + rt + rd</div>
+    <div class="choice">C) I-type: three registers + funct; J-type: 16-bit immediate</div>
+    <div class="choice">D) I-type: two registers + 16-bit immediate; J-type: 26-bit jump target</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q73.</strong> In R-format, rs, rt, and rd respectively mean:</p>
+    <div class="choice">A) First source, second source, destination</div>
+    <div class="choice">B) Shift amount, function, opcode</div>
+    <div class="choice">C) Destination, first source, second source</div>
+    <div class="choice">D) Second source, destination, first source</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q74.</strong> In MIPS R-format, the rs, rt, and rd fields are each …… bits, shamt is …… bits, and funct is …… bits.</p>
+    <div class="choice">A) 5, 5, and 6</div>
+    <div class="choice">B) 6, 5, and 5</div>
+    <div class="choice">C) 5, 6, and 5</div>
+    <div class="choice">D) 4, 4, and 8</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q75.</strong> The I-format offset/immediate field is …… bits, and the J-format jump target field is …… bits.</p>
+    <div class="choice">A) 16 and 26</div>
+    <div class="choice">B) 26 and 16</div>
+    <div class="choice">C) 5 and 6</div>
+    <div class="choice">D) 6 and 5</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q76.</strong> An EX/MEM data hazard exists when:</p>
+    <div class="choice">A) The previous instruction reads memory and the current instruction is a branch</div>
+    <div class="choice">B) Two instructions have the same opcode</div>
+    <div class="choice">C) The previous instruction will write the register file and its destination is an ALU source of the instruction in EX</div>
+    <div class="choice">D) The current instruction writes the PC</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q77.</strong> The condition for forwarding the first ALU source from EX/MEM is:</p>
+    <div class="choice">A) EX/MEM.RegWrite = 0 and EX/MEM.RegisterRd = ID/EX.RegisterRt → ForwardA = 1</div>
+    <div class="choice">B) EX/MEM.RegWrite = 1 and EX/MEM.RegisterRd = ID/EX.RegisterRs → ForwardA = 2</div>
+    <div class="choice">C) ID/EX.RegisterRd = IF/ID.RegisterRs → ForwardA = 0</div>
+    <div class="choice">D) MEM/WB.RegWrite = 1 and MEM/WB.RegisterRd = ID/EX.RegisterRs → ForwardA = 2</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q78.</strong> The condition for forwarding the second ALU source from EX/MEM is:</p>
+    <div class="choice">A) EX/MEM.RegisterRd ≠ ID/EX.RegisterRt → ForwardB = 2</div>
+    <div class="choice">B) EX/MEM.RegWrite = 1 and EX/MEM.RegisterRd = ID/EX.RegisterRt → ForwardB = 2</div>
+    <div class="choice">C) EX/MEM.RegWrite = 1 and EX/MEM.RegisterRd = ID/EX.RegisterRs → ForwardB = 2</div>
+    <div class="choice">D) MEM/WB.RegWrite = 0 and MEM/WB.RegisterRd = ID/EX.RegisterRt → ForwardB = 1</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q79.</strong> An EX/MEM hazard is detected when:</p>
+    <div class="choice">A) ID/EX.RegisterRd = EX/MEM.RegisterRs</div>
+    <div class="choice">B) IF/ID.RegisterRd = ID/EX.RegisterRs</div>
+    <div class="choice">C) MEM/WB.RegisterRd = ID/EX.RegisterRs or Rt</div>
+    <div class="choice">D) EX/MEM.RegWrite = 1 and EX/MEM.RegisterRd = ID/EX.RegisterRs or Rt</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q80.</strong> The notation ID/EX.RegisterRs means:</p>
+    <div class="choice">A) The value of the PC in IF/ID</div>
+    <div class="choice">B) The rd field stored in EX/MEM</div>
+    <div class="choice">C) The memory address in MEM/WB</div>
+    <div class="choice">D) The rs field stored in the ID/EX pipeline register</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q81.</strong> A MEM/WB hazard may occur between an instruction in EX and:</p>
+    <div class="choice">A) The instruction from two cycles ago</div>
+    <div class="choice">B) An instruction that has not been decoded</div>
+    <div class="choice">C) The same instruction's opcode field</div>
+    <div class="choice">D) The next instruction to be fetched</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q82.</strong> For<div class='calc-box'>add $1, $2, $3<br>add $1, $1, $4<br>sub $5, $5, $1</div>from which instruction should sub receive $1?</p>
+    <div class="choice">A) Neither; $1 must come from data memory</div>
+    <div class="choice">B) The first add, through MEM/WB</div>
+    <div class="choice">C) The second add, the newer value through EX/MEM</div>
+    <div class="choice">D) The register file's original $1</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q83.</strong> The MEM/WB forwarding condition for ForwardA = 1 includes the priority condition:</p>
+    <div class="choice">A) EX/MEM.RegisterRd = ID/EX.RegisterRs and EX/MEM.RegWrite = 1</div>
+    <div class="choice">B) MEM/WB.RegWrite = 0</div>
+    <div class="choice">C) EX/MEM.RegisterRd ≠ ID/EX.RegisterRs or EX/MEM.RegWrite = 0</div>
+    <div class="choice">D) ID/EX.RegisterRt = MEM/WB.RegisterRd</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q84.</strong> The MEM/WB forwarding condition for ForwardB = 1 is:</p>
+    <div class="choice">A) EX/MEM.RegWrite = 1 and EX/MEM.RegisterRd = ID/EX.RegisterRt</div>
+    <div class="choice">B) MEM/WB.RegWrite = 1, MEM/WB.RegisterRd = ID/EX.RegisterRt, and (EX/MEM.RegisterRd ≠ ID/EX.RegisterRt or EX/MEM.RegWrite = 0)</div>
+    <div class="choice">C) ID/EX.RegisterRs = ID/EX.RegisterRt</div>
+    <div class="choice">D) MEM/WB.RegWrite = 0 and MEM/WB.RegisterRd = ID/EX.RegisterRs</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q85.</strong> The forwarding unit inputs and outputs are:</p>
+    <div class="choice">A) Inputs: ForwardA and ForwardB; outputs: rs, rt, and rd</div>
+    <div class="choice">B) Inputs: PC and opcode; outputs: RegWrite and MemRead</div>
+    <div class="choice">C) Inputs: data memory and cache; outputs: IF/ID and ID/EX</div>
+    <div class="choice">D) Inputs: ID/EX.RegisterRs/Rt, EX/MEM.RegisterRd/RegWrite, MEM/WB.RegisterRd/RegWrite; outputs: ForwardA and ForwardB mux selectors</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q86.</strong> If an instruction in EX/MEM has RegWrite = 0, the forwarding unit should:</p>
+    <div class="choice">A) Ignore that instruction when checking hazards with the current EX instruction</div>
+    <div class="choice">B) Always forward its RegisterRd value</div>
+    <div class="choice">C) Stall the pipeline immediately</div>
+    <div class="choice">D) Flush the current EX instruction</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q87.</strong> The instruction in EX reads $2 as Rs and $3 as Rt. EX/MEM will write $2 with RegWrite = 1, MEM/WB will write $3 with RegWrite = 1, and EX/MEM does not write $3. ForwardA and ForwardB are:</p>
+    <div class="choice">A) ForwardA = 1, ForwardB = 2</div>
+    <div class="choice">B) ForwardA = 2, ForwardB = 1</div>
+    <div class="choice">C) ForwardA = 2, ForwardB = 2</div>
+    <div class="choice">D) ForwardA = 0, ForwardB = 0</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q88.</strong> The instruction in EX reads $2 as Rs. EX/MEM.RegisterRd = $2 but EX/MEM.RegWrite = 0, while MEM/WB.RegisterRd = $2 and MEM/WB.RegWrite = 1. ForwardA should be:</p>
+    <div class="choice">A) 2, from EX/MEM</div>
+    <div class="choice">B) 0, from the register file</div>
+    <div class="choice">C) 1, from MEM/WB</div>
+    <div class="choice">D) The pipeline must flush</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q89.</strong> In the example<div class='calc-box'>sub $2, $1, $3<br>and $12, $2, $5<br>or&nbsp;&nbsp;$13, $6, $2<br>add $14, $2, $2<br>sw&nbsp;&nbsp;$15, 100($2)</div>each register initially contains its number plus 100. After sub, $2 contains:</p>
+    <div class="choice">A) 204</div>
+    <div class="choice">B) 100</div>
+    <div class="choice">C) 102</div>
+    <div class="choice">D) −2</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q90.</strong> At clock cycle 3 of that example, the stage assignment is:</p>
+    <div class="choice">A) EX: sub; ID: and; IF: or</div>
+    <div class="choice">B) EX: add; ID: sw; IF: sub</div>
+    <div class="choice">C) EX: or; ID: sub; IF: and</div>
+    <div class="choice">D) EX: and; ID: or; IF: add</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q91.</strong> At clock cycle 4, and $12,$2,$5 is in EX and needs $2 from sub. The forwarding selection is:</p>
+    <div class="choice">A) ForwardA = 0 from the register file</div>
+    <div class="choice">B) ForwardA = 1 from MEM/WB</div>
+    <div class="choice">C) ForwardA = 2 from EX/MEM</div>
+    <div class="choice">D) ForwardB = 2 from EX/MEM</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q92.</strong> At clock cycle 5, or $13,$6,$2 is in EX and needs $2 as its second operand. The forwarding selection is:</p>
+    <div class="choice">A) ForwardB = 2 from EX/MEM</div>
+    <div class="choice">B) ForwardB = 1 from MEM/WB</div>
+    <div class="choice">C) ForwardA = 1 from MEM/WB</div>
+    <div class="choice">D) ForwardA = 2 from EX/MEM</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q93.</strong> In sub $2,$1,$3; and $12,$2,$5; or $13,$6,$2; add $14,$2,$2, with each register initially equal to its number plus 100, what value does add compute, and is forwarding needed for its $2 operands?</p>
+    <div class="choice">A) −4; no forwarding needed because $2 was written before add reads it</div>
+    <div class="choice">B) −4; ForwardA = ForwardB = 2</div>
+    <div class="choice">C) 204; ForwardA = ForwardB = 1</div>
+    <div class="choice">D) 102; no forwarding needed</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q94.</strong> In the same example, sw $15, 100($2) stores which value at which effective address?</p>
+    <div class="choice">A) Value 15 at address 100</div>
+    <div class="choice">B) Value 115 at address 98</div>
+    <div class="choice">C) Value −2 at address 115</div>
+    <div class="choice">D) Value 115 at address 102</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q95.</strong> For<div class='calc-box'>LD&nbsp;&nbsp;R1, 0(R2)<br>SUB R4, R1, R5</div>the load prepares R1 in MEM/WB at the end of CC4, while SUB needs R1 at the beginning of CC4. Therefore:</p>
+    <div class="choice">A) The load should repeat MEM twice</div>
+    <div class="choice">B) Forwarding cannot go backward, so SUB must stall one cycle</div>
+    <div class="choice">C) Forwarding alone solves it with ForwardA = 2</div>
+    <div class="choice">D) SUB should be flushed permanently</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q96.</strong> Forwarding can send a result backward in time from the end of CC4 to the beginning of CC4.</p>
+    <div class="choice">A) <span class="tf-box">TRUE</span></div>
+    <div class="choice">B) <span class="tf-box">FALSE</span></div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q97.</strong> With forwarding plus the required load-use stall, how many stall cycles are inserted before SUB enters EX?</p>
+    <div class="choice">A) 0</div>
+    <div class="choice">B) 2</div>
+    <div class="choice">C) 4</div>
+    <div class="choice">D) 1</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q98.</strong> For<div class='calc-box'>LD&nbsp;&nbsp;R1, 0(R2)<br>SUB R4, R1, R5<br>AND R6, R1, R7<br>OR&nbsp;&nbsp;R8, R1, R9</div><div class='table-wrap'><table class='timing-table'><caption>Load-use timing with forwarding and one stall</caption><thead><tr><th>Instruction</th><th>CC1</th><th>CC2</th><th>CC3</th><th>CC4</th><th>CC5</th><th>CC6</th><th>CC7</th><th>CC8</th><th>CC9</th></tr></thead><tbody><tr><th>LD</th><td>IF</td><td>ID</td><td>EX</td><td>MEM</td><td>WB</td><td></td><td></td><td></td><td></td></tr><tr><th>SUB</th><td></td><td>IF</td><td>ID</td><td>Stall</td><td>EX</td><td>MEM</td><td>WB</td><td></td><td></td></tr><tr><th>AND</th><td></td><td></td><td>IF</td><td>Stall</td><td>ID</td><td>EX</td><td>MEM</td><td>WB</td><td></td></tr><tr><th>OR</th><td></td><td></td><td></td><td>Stall</td><td>IF</td><td>ID</td><td>EX</td><td>MEM</td><td>WB</td></tr></tbody></table></div>OR completes WB in which cycle, and what is the total span shown?</p>
+    <div class="choice">A) CC9; 9 cycles</div>
+    <div class="choice">B) CC7; 7 cycles</div>
+    <div class="choice">C) CC10; 10 cycles</div>
+    <div class="choice">D) CC8; 8 cycles</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q99.</strong> In the load-use sequence with forwarding and one stall, AND and OR are delayed because:</p>
+    <div class="choice">A) The memory port is used by OR in CC4</div>
+    <div class="choice">B) They are branches that change the PC</div>
+    <div class="choice">C) Instructions issued later than the stalled SUB are also stalled</div>
+    <div class="choice">D) They both write R1</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q100.</strong> Suppose 25% of instructions are loads and 40% of those loads are immediately followed by a dependent instruction causing one load-use stall. If CPI<sub>unpipelined</sub> = 4.4, CPI<sub>pipelined</sub> and speedup are:</p>
+    <div class="choice">A) CPI = 1.25; speedup = 3.52×</div>
+    <div class="choice">B) CPI = 1.40; speedup = 3.14×</div>
+    <div class="choice">C) CPI = 1.10; speedup = 4.00×</div>
+    <div class="choice">D) CPI = 0.10; speedup = 44.00×</div>
+  </div>
+  <div class="question-box">
+    <p><strong>Q101.</strong> With forwarding, consider LD R1,0(R2); ADD R3,R1,R4; SUB R5,R3,R6; OR R7,R3,R8. After the required load-use stall, which forwarding selections supply R3 to SUB and then to OR?</p>
+    <div class="choice">A) SUB: ForwardA = 1; OR: ForwardA = 2</div>
+    <div class="choice">B) SUB: ForwardA = 2; OR: ForwardA = 1</div>
+    <div class="choice">C) Both use ForwardA = 2</div>
+    <div class="choice">D) Both read R3 from the register file with ForwardA = 0</div>
+  </div>
+
+  <div class="section-divider">Answer Key — Lecture 3: Processor Performance Equations and Pipeline Hazards</div>
+  <div class="answer-section">
+    <p><strong>Q1</strong> | A</p>
+    <div class="answer-correct"><strong>Slide 2:</strong> The performance equation begins from a constant-rate clock, so cycle count can be multiplied by a fixed clock cycle time.</div>
+    <div class="answer-wrong">Why the other choices are wrong: B is wrong because a changing clock rate is not the assumption used in the equation.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q2</strong> | D</p>
+    <div class="answer-correct"><strong>Slide 2:</strong> CPU time = CPU clock cycles for a program × clock cycle time.</div>
+    <div class="answer-wrong">Why the other choices are wrong: C reverses the operation; A omits cycles per instruction; B confuses CPI with total cycles.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q3</strong> | A</p>
+    <div class="answer-correct"><strong>Slide 2:</strong> 800×10<sup>6</sup> × 2.5×10<sup>−9</sup> s = 2.0 s.</div>
+    <div class="answer-wrong">Why the other choices are wrong: C divides instead of multiplying; D ignores the cycle count; B mishandles the nanosecond conversion.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q4</strong> | C</p>
+    <div class="answer-correct"><strong>Slide 3:</strong> CPI is the average number of clock cycles per instruction: total CPU clock cycles divided by instruction count (IC).</div>
+    <div class="answer-wrong">Why the other choices are wrong: A is the reciprocal; B mixes time with count; D gives total cycles, not cycles per instruction.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q5</strong> | B</p>
+    <div class="answer-correct"><strong>Slide 3:</strong> CPI = 3.6×10<sup>9</sup> ÷ 2.4×10<sup>9</sup> = 1.50 cycles/instruction.</div>
+    <div class="answer-wrong">Why the other choices are wrong: D inverts the ratio; A subtracts scaled values; C adds them instead of dividing.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q6</strong> | B</p>
+    <div class="answer-correct"><strong>Slide 3:</strong> CPU clock cycles = IC × CPI = 5×10<sup>8</sup> × 2.2 = 1.10×10<sup>9</sup>.</div>
+    <div class="answer-wrong">Why the other choices are wrong: C divides IC by CPI; D adds the numbers after scaling incorrectly; A loses a factor of ten.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q7</strong> | D</p>
+    <div class="answer-correct"><strong>Slide 3:</strong> First, cycles = IC × CPI; multiplying those cycles by clock cycle time gives CPU time.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A and C divide by CPI; B inverts the whole product.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q8</strong> | A</p>
+    <div class="answer-correct"><strong>Slide 3:</strong> 2×10<sup>9</sup> × 1.5 × 0.5×10<sup>−9</sup> = 1.50 s.</div>
+    <div class="answer-wrong">Why the other choices are wrong: D omits CPI; B omits the 1.5 factor in effect; C omits the 0.5 ns factor.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q9</strong> | C</p>
+    <div class="answer-correct"><strong>Slide 3:</strong> Instruction time = CPI × clock cycle time.</div>
+    <div class="answer-wrong">Why the other choices are wrong: B and A invert the relationship; D gives total cycles for the program.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q10</strong> | C</p>
+    <div class="answer-correct"><strong>Slide 3:</strong> 2.4 × 0.75 ns = 1.80 ns per instruction.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A divides cycle time by CPI; B adds; D divides CPI by cycle time.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q11</strong> | B</p>
+    <div class="answer-correct"><strong>Slide 4:</strong> For each class i, cycles are IC<sub>i</sub> × CPI<sub>i</sub>; the class contributions are then summed.</div>
+    <div class="answer-wrong">Why the other choices are wrong: D divides each term; A adds unlike quantities; C incorrectly averages by dividing total counts by total CPIs.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q12</strong> | D</p>
+    <div class="answer-correct"><strong>Slide 4:</strong> 600×1 + 300×2 + 100×5 = 600 + 600 + 500 = 1,700 cycles.</div>
+    <div class="answer-wrong">Why the other choices are wrong: B is only the instruction count; C omits part of a class contribution; A double-counts contributions.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q13</strong> | A</p>
+    <div class="answer-correct"><strong>Slide 5:</strong> Each class CPI is weighted by its fraction of occurrences, IC<sub>i</sub>/instruction count.</div>
+    <div class="answer-wrong">Why the other choices are wrong: B inverts the weighting; C is not a weighted average; D reverses the roles of count and CPI.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q14</strong> | D</p>
+    <div class="answer-correct"><strong>Slide 5:</strong> 0.50×1 + 0.30×2 + 0.20×4 = 0.50 + 0.60 + 0.80 = 1.90.</div>
+    <div class="answer-wrong">Why the other choices are wrong: C underweights the CPI-4 class; A is the unweighted mean; B simply adds CPIs.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q15</strong> | A</p>
+    <div class="answer-correct"><strong>Slide 5:</strong> 0.60×1 + 0.25×3 + 0.15×5 = 0.60 + 0.75 + 0.75 = 2.10.</div>
+    <div class="answer-wrong">Why the other choices are wrong: C misses part of the weighted sum; D is the unweighted mean; B adds CPIs without frequencies.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q16</strong> | C</p>
+    <div class="answer-correct"><strong>Slide 5:</strong> Average instruction time = clock cycle × average CPI, and average CPI is the frequency-weighted sum.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A inverts CPI; B gives cycles rather than time per instruction; D divides total cycles by cycle time.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q17</strong> | B</p>
+    <div class="answer-correct"><strong>Slide 4:</strong> IC<sub>i</sub> is how many times instruction/class i is executed, and CPI<sub>i</sub> is its average number of clock cycles per instruction.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A and D name unrelated performance quantities; C reverses the count/CPI relationship.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q18</strong> | B</p>
+    <div class="answer-correct"><strong>Slide 5:</strong> 2 ns × 1.9 = 3.80 ns.</div>
+    <div class="answer-wrong">Why the other choices are wrong: D divides; A subtracts; C adds the two numbers.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q19</strong> | B</p>
+    <div class="answer-correct"><strong>Slide 3:</strong> IC = CPU time ÷ (CPI × cycle time) = 6 ÷ (2 × 0.5×10<sup>−9</sup>) = 6.0×10<sup>9</sup>.</div>
+    <div class="answer-wrong">Why the other choices are wrong: C and D omit one factor; A multiplies by CPI instead of dividing by it.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q20</strong> | D</p>
+    <div class="answer-correct"><strong>Slides 2–3:</strong> Cycle time = 1/frequency = 1/(2×10<sup>9</sup>) = 0.5×10<sup>−9</sup> s = 0.50 ns.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A corresponds to 4 GHz; B to 1 GHz; C confuses frequency with period.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q21</strong> | B</p>
+    <div class="answer-correct"><strong>Slides 5–7:</strong> Average cycles = 0.45×5 + 0.10×4 + 0.45×6 = 2.25 + 0.40 + 2.70 = 5.35 cycles; time = 2 ns × 5.35 = 10.7 ns.</div>
+    <div class="answer-wrong">Why the other choices are wrong: C is average cycles before multiplying by the 2 ns clock; A uses the worked-example result; D adds class times without frequency weighting.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q22</strong> | A</p>
+    <div class="answer-correct"><strong>Slides 7–8:</strong> Pipelined time = CPI×clock + overhead = 1×2 + 0.2 = 2.2 ns. Speedup = 10.7 ÷ 2.2 = 4.863…, about 4.86×.</div>
+    <div class="answer-wrong">Why the other choices are wrong: B omits overhead; C inverts the speedup ratio; D adds overhead to the unpipelined time instead of forming the pipelined time.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q23</strong> | A</p>
+    <div class="answer-correct"><strong>Slide 6:</strong> The example specifies a 1 ns cycle, 4 cycles for ALU and branches, 5 for memory operations, and 40%/20%/40% frequencies.</div>
+    <div class="answer-wrong">Why the other choices are wrong: D swaps the cycle counts; B changes the clock and frequencies; C ignores the 5-cycle memory class.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q24</strong> | C</p>
+    <div class="answer-correct"><strong>Slide 7:</strong> 1 ns × [(0.4+0.2)×4 + 0.4×5] = 1 × [2.4 + 2.0] = 4.4 ns.</div>
+    <div class="answer-wrong">Why the other choices are wrong: B assumes every instruction takes 4 cycles; D uses a wrong weighted sum; A assumes every instruction takes 5 cycles.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q25</strong> | C</p>
+    <div class="answer-correct"><strong>Slide 6:</strong> The listed overhead sources are stage imbalance, pipeline register setup, and clock skew.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A changes work rather than per-cycle overhead; B removes needed pipeline state; D addresses structural hazards.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q26</strong> | A</p>
+    <div class="answer-correct"><strong>Slide 7:</strong> With no stalls, the pipeline ideally completes one instruction per cycle, so ideal CPI is almost always 1.</div>
+    <div class="answer-wrong">Why the other choices are wrong: B is wrong because CPI 1 is the stated ideal; stalls raise CPI above it.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q27</strong> | B</p>
+    <div class="answer-correct"><strong>Slide 7:</strong> CPI × clock cycle + overhead = 1×1 ns + 0.2 ns = 1.2 ns.</div>
+    <div class="answer-wrong">Why the other choices are wrong: D subtracts overhead; A omits overhead; C multiplies by overhead instead of adding it.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q28</strong> | D</p>
+    <div class="answer-correct"><strong>Slide 8:</strong> Speedup = 4.4 ns ÷ 1.2 ns = 3.666…, approximately 3.7×.</div>
+    <div class="answer-wrong">Why the other choices are wrong: B uses a wrong denominator; C is the unpipelined time, not the ratio; A multiplies the times.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q29</strong> | A</p>
+    <div class="answer-correct"><strong>Slides 6–8:</strong> Pipelined time = 1.0 + 0.1 = 1.1 ns; speedup = 4.4 ÷ 1.1 = 4.0×.</div>
+    <div class="answer-wrong">Why the other choices are wrong: B keeps the old overhead; C omits overhead; D mishandles decimal scaling.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q30</strong> | D</p>
+    <div class="answer-correct"><strong>Slides 5–7:</strong> Average cycles = 0.5×3 + 0.5×6 = 4.5; time = 2 ns × 4.5 = 9.0 ns.</div>
+    <div class="answer-wrong">Why the other choices are wrong: C forgets to multiply by cycle time; A uses only one class; B doubles the result.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q31</strong> | A</p>
+    <div class="answer-correct"><strong>Slides 7–8:</strong> Pipelined time = 1×2 + 0.3 = 2.3 ns; speedup = 9.0 ÷ 2.3 = 3.913…, about 3.9×.</div>
+    <div class="answer-wrong">Why the other choices are wrong: C omits overhead; D adds overhead to average cycles incorrectly; B inverts the speedup ratio.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q32</strong> | A</p>
+    <div class="answer-correct"><strong>Slides 5–8:</strong> Average cycles = 0.45×5 + 0.15×4 + 0.40×6 = 5.25, so unpipelined time = 3×5.25 = 15.75 ns. Pipelined time = 1×3 + 0.2 = 3.2 ns. Speedup = 15.75 ÷ 3.2 = 4.921…, about 4.92×.</div>
+    <div class="answer-wrong">Why the other choices are wrong: B forgets to multiply average cycles by clock time; C omits overhead; D uses a wrong weighted cycle count.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q33</strong> | C</p>
+    <div class="answer-correct"><strong>Slide 9:</strong> The load makes R1 ready at the end of clock cycle 4, while SUB requires R1 at the beginning of CC4.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A reverses ready/needed times; B and D name registers that are not the dependency.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q34</strong> | B</p>
+    <div class="answer-correct"><strong>Slide 10:</strong> Hazards are situations that prevent the next instruction from executing in the designated clock cycle.</div>
+    <div class="answer-wrong">Why the other choices are wrong: D and C can occur without a hazard; A describes an idle fetch, not the definition.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q35</strong> | B</p>
+    <div class="answer-correct"><strong>Slide 10:</strong> Structural hazards are resource conflicts, data hazards come from data dependency, and control hazards come from PC changes such as branches.</div>
+    <div class="answer-wrong">Why the other choices are wrong: C, D, and A permute the three definitions.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q36</strong> | D</p>
+    <div class="answer-correct"><strong>Slide 10:</strong> A resource conflict is the defining cause of a structural hazard.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A concerns PC changes; B concerns operand dependency order; C is not one of the three classes.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q37</strong> | A</p>
+    <div class="answer-correct"><strong>Slide 11:</strong> Avoiding the hazard delays the stalled instruction and every later-issued instruction behind it.</div>
+    <div class="answer-wrong">Why the other choices are wrong: B is wrong because later instructions cannot pass the stalled instruction in this pipeline model.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q38</strong> | A</p>
+    <div class="answer-correct"><strong>Slide 11:</strong> Earlier instructions must proceed so the condition causing the hazard can clear.</div>
+    <div class="answer-wrong">Why the other choices are wrong: D contradicts the stall rule; B and C are not reasons for letting earlier work continue.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q39</strong> | A</p>
+    <div class="answer-correct"><strong>Slide 11:</strong> Because later instructions are held behind the stalled instruction, fetching stops during the stall.</div>
+    <div class="answer-wrong">Why the other choices are wrong: B is wrong; continued fetching would overrun the stalled part of the pipeline.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q40</strong> | C</p>
+    <div class="answer-correct"><strong>Slide 12:</strong> The hardware cannot support both writes simultaneously because the write port is a shared limited resource.</div>
+    <div class="answer-wrong">Why the other choices are wrong: B involves PC changes; D would require operand read/write ordering; A is false because both writes cannot proceed.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q41</strong> | C</p>
+    <div class="answer-correct"><strong>Slide 12:</strong> One instruction uses the port first while the other is stalled, then the delayed instruction proceeds.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A does not create another write port; B discards required work; D changes program semantics.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q42</strong> | B</p>
+    <div class="answer-correct"><strong>Slide 12:</strong> Adding resources removes the conflict; separate instruction and data caches are the given example.</div>
+    <div class="answer-wrong">Why the other choices are wrong: D is impossible in this model; A removes pipeline state; C is a workaround, not elimination.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q43</strong> | D</p>
+    <div class="answer-correct"><strong>Slide 13:</strong> In CC4 the load needs the memory port for data access and i+3 needs it for instruction fetch.</div>
+    <div class="answer-wrong">Why the other choices are wrong: B and C name different resources; A reverses the two memory uses.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q44</strong> | A</p>
+    <div class="answer-correct"><strong>Slide 14:</strong> Instruction i+3 is delayed one cycle; the stall is commonly called a pipeline bubble.</div>
+    <div class="answer-wrong">Why the other choices are wrong: B delays the wrong instruction excessively; C does not supply a memory port; D loses an instruction.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q45</strong> | D</p>
+    <div class="answer-correct"><strong>Slide 15:</strong> The stall cycle continues through the pipeline, so no instruction completes on clock cycle 8.</div>
+    <div class="answer-wrong">Why the other choices are wrong: C ignores the bubble; A repeats completed work; B places the delayed fetch far too late.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q46</strong> | A</p>
+    <div class="answer-correct"><strong>Slide 15:</strong> The figure explicitly assumes i+1 and i+2 are not memory references.</div>
+    <div class="answer-wrong">Why the other choices are wrong: C and B add conditions not stated; D is the opposite assumption and would create additional conflicts.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q47</strong> | C</p>
+    <div class="answer-correct"><strong>Slide 13:</strong> Instruction fetch (IF) and a load/store data access (MEM) both need the single memory port in the same cycle.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A, B, and D do not pair instruction fetch with data-memory access, so they are not the single-memory-port conflict shown.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q48</strong> | C</p>
+    <div class="answer-correct"><strong>Slide 16:</strong> Average instruction times are CPI×cycle time; equal cycle times cancel, leaving CPI<sub>unpipelined</sub>/CPI<sub>pipelined</sub>.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A inverts the ratio; B and D are not time ratios.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q49</strong> | B</p>
+    <div class="answer-correct"><strong>Slide 17:</strong> CPI<sub>pipelined</sub> = 1 + number of stalls per instruction, using ideal CPI 1.</div>
+    <div class="answer-wrong">Why the other choices are wrong: D would make stalls improve CPI; A omits the ideal cycle; C gives only the stall term.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q50</strong> | B</p>
+    <div class="answer-correct"><strong>Slide 17:</strong> 1 + 0.35 = 1.35.</div>
+    <div class="answer-wrong">Why the other choices are wrong: C subtracts stalls; D ignores them; A takes a reciprocal.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q51</strong> | D</p>
+    <div class="answer-correct"><strong>Slide 17:</strong> Speedup = 5 ÷ (1+0.5) = 5÷1.5 = 3.333…, about 3.33×.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A multiplies by stalls; B subtracts stalls from CPI; C divides by stalls alone.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q52</strong> | A</p>
+    <div class="answer-correct"><strong>Slide 17:</strong> Stalls/instruction = CPI<sub>pipelined</sub> − 1 = 1.45 − 1 = 0.45.</div>
+    <div class="answer-wrong">Why the other choices are wrong: D forgets the ideal cycle; B adds it; C takes a reciprocal.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q53</strong> | C</p>
+    <div class="answer-correct"><strong>Slide 16:</strong> Speedup = CPI<sub>u</sub>/CPI<sub>p</sub>, so CPI<sub>u</sub> = 3 × 1.25 = 3.75.</div>
+    <div class="answer-wrong">Why the other choices are wrong: B inverts the relationship; D divides; A adds.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q54</strong> | B</p>
+    <div class="answer-correct"><strong>Slides 17 and 41:</strong> Load-use stalls/instruction = 0.20×0.50×1 = 0.10. Structural stalls/instruction = 0.10×1 = 0.10. Total stalls = 0.20, so CPI<sub>pipelined</sub> = 1.20 and speedup = 4.8 ÷ 1.20 = 4.00×.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A counts only one stall source; C double-counts part of the load-use term; D omits the ideal CPI of 1.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q55</strong> | C</p>
+    <div class="answer-correct"><strong>Slide 18:</strong> The read/write access order differs from the order seen when instructions execute sequentially on an unpipelined processor.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A, B, and D are not the defining change.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q56</strong> | B</p>
+    <div class="answer-correct"><strong>Slides 19–20:</strong> SUB and AND need R1 before ADD prepares it; OR and XOR are late enough to avoid the hazard.</div>
+    <div class="answer-wrong">Why the other choices are wrong: D names the safe instructions; A ignores register-file half-cycle timing; C misses the immediate dependents.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q57</strong> | D</p>
+    <div class="answer-correct"><strong>Slide 20:</strong> Register write occurs in the first half-cycle and the OR read occurs in the second half, so the new R1 is available.</div>
+    <div class="answer-wrong">Why the other choices are wrong: B reverses the halves; C contradicts the instruction; A names the wrong mechanism/register.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q58</strong> | A</p>
+    <div class="answer-correct"><strong>Slide 21:</strong> SUB is held in CC3 and CC4, then enters ID in CC5: two stall cycles.</div>
+    <div class="answer-wrong">Why the other choices are wrong: B ignores the dependency; C is the load-use stall count, not this ALU example; D counts its IF cycle as a stall.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q59</strong> | D</p>
+    <div class="answer-correct"><strong>Slide 21:</strong> The solution inserts the hazard detector in the decoding stage and stalls starting from decode.</div>
+    <div class="answer-wrong">Why the other choices are wrong: C is fetch; A and B are too late to hold SUB before execution in the shown scheme.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q60</strong> | A</p>
+    <div class="answer-correct"><strong>Slide 22:</strong> Detection may be done in software by the compiler or in hardware, which can then stall the pipeline.</div>
+    <div class="answer-wrong">Why the other choices are wrong: C and D are components, not the two detection approaches; B contradicts both possibilities.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q61</strong> | C</p>
+    <div class="answer-correct"><strong>Slide 22:</strong> The preferred alternatives are forwarding/bypassing, which supplies operands earlier, and out-of-order execution, which lets independent instructions proceed instead of waiting behind a dependent instruction.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A worsens stalls; B and D do not solve operand dependency timing.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q62</strong> | B</p>
+    <div class="answer-correct"><strong>Slide 22:</strong> Instead of stalling everything behind the dependent instruction, independent work can proceed while the needed operand is being produced; the dependent instruction still waits for the correct value.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A wastes fetch slots; C removes necessary pipeline state; D confuses execution with instruction fetch.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q63</strong> | B</p>
+    <div class="answer-correct"><strong>Slide 23:</strong> Results in EX/MEM and MEM/WB are fed back directly to the ALU inputs.</div>
+    <div class="answer-wrong">Why the other choices are wrong: D adds memory latency; A repeats fetch; C is the stall approach forwarding avoids.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q64</strong> | B</p>
+    <div class="answer-correct"><strong>Slide 23:</strong> A multiplexer selects the forwarded pipeline-register result instead of the register-file output.</div>
+    <div class="answer-wrong">Why the other choices are wrong: C is the old value; D and A are unrelated inputs.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q65</strong> | D</p>
+    <div class="answer-correct"><strong>Slide 25:</strong> The immediately following DSUB receives R1 from DADD's EX/MEM pipeline register.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A and B hold earlier-stage information; C is not the forwarding path shown.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q66</strong> | A</p>
+    <div class="answer-correct"><strong>Slide 26:</strong> AND is two instructions later, so by its EX stage DADD's result is available from MEM/WB.</div>
+    <div class="answer-wrong">Why the other choices are wrong: D is the path for the immediately following DSUB; B and C are earlier pipeline registers.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q67</strong> | C</p>
+    <div class="answer-correct"><strong>Slide 27:</strong> The four pipeline registers are IF/ID, ID/EX, EX/MEM, and MEM/WB.</div>
+    <div class="answer-wrong">Why the other choices are wrong: B and D scramble the order; A lists datapath components rather than pipeline registers.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q68</strong> | C</p>
+    <div class="answer-correct"><strong>Slide 28:</strong> ForwardA selects the first operand, Rs; ForwardB selects the second operand, Rt.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A swaps them; B and D name fields that are not the two ALU source registers.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q69</strong> | B</p>
+    <div class="answer-correct"><strong>Slides 28–29:</strong> Mux input 0 is the normal register-file value, 1 forwards MEM/WB, and 2 forwards EX/MEM.</div>
+    <div class="answer-wrong">Why the other choices are wrong: D and A permute the three sources; C names inputs not used by these forwarding muxes.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q70</strong> | D</p>
+    <div class="answer-correct"><strong>Slide 30:</strong> The three types are register, immediate, and jump; every instruction starts with a 6-bit opcode.</div>
+    <div class="answer-wrong">Why the other choices are wrong: B, C, and A give the wrong opcode width.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q71</strong> | A</p>
+    <div class="answer-correct"><strong>Slide 30:</strong> R-type format contains rs, rt, rd, shamt, and funct after the opcode.</div>
+    <div class="answer-wrong">Why the other choices are wrong: B describes I-type; C describes J-type; D mixes fields from different formats.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q72</strong> | D</p>
+    <div class="answer-correct"><strong>Slide 30:</strong> I-type has two registers and a 16-bit immediate/offset; J-type follows the opcode with a 26-bit jump target.</div>
+    <div class="answer-wrong">Why the other choices are wrong: C, A, and B swap or mix the R, I, and J fields.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q73</strong> | A</p>
+    <div class="answer-correct"><strong>Slide 30:</strong> rs is the first register operand/source, rt is the second register operand/source, and rd is the register destination.</div>
+    <div class="answer-wrong">Why the other choices are wrong: C and D rotate the roles; B names other fields.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q74</strong> | A</p>
+    <div class="answer-correct"><strong>Slide 30:</strong> R-format is op(6) + rs(5) + rt(5) + rd(5) + shamt(5) + funct(6) = 32 bits.</div>
+    <div class="answer-wrong">Why the other choices are wrong: B and C move the 6-bit width to the wrong field; D does not match the shown format.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q75</strong> | A</p>
+    <div class="answer-correct"><strong>Slide 30:</strong> I-format is op(6)+rs(5)+rt(5)+offset(16); J-format is op(6)+address/target(26).</div>
+    <div class="answer-wrong">Why the other choices are wrong: B swaps the two widths; C and D name R-format field widths, not the I/J trailing fields.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q76</strong> | C</p>
+    <div class="answer-correct"><strong>Slide 31:</strong> Both conditions are required: previous RegWrite is active and its destination matches a current ALU source register.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A and D describe other situations; B does not imply a register dependency.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q77</strong> | B</p>
+    <div class="answer-correct"><strong>Slide 32:</strong> If the previous instruction writes the register matching Rs, ForwardA selects EX/MEM with value 2.</div>
+    <div class="answer-wrong">Why the other choices are wrong: D is a MEM/WB condition but assigns the EX/MEM code; A uses RegWrite 0 and Rt; C is not the forwarding equation.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q78</strong> | B</p>
+    <div class="answer-correct"><strong>Slide 32:</strong> ForwardB handles Rt, so EX/MEM.RegisterRd must match ID/EX.RegisterRt while RegWrite is 1.</div>
+    <div class="answer-wrong">Why the other choices are wrong: C checks Rs instead of Rt; D requires the wrong RegWrite value; A forwards on a mismatch.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q79</strong> | D</p>
+    <div class="answer-correct"><strong>Slides 31–32:</strong> The previous instruction in EX/MEM must be writing a register, and that destination must match either current EX-stage source, Rs or Rt; ForwardA/ForwardB then select EX/MEM (2).</div>
+    <div class="answer-wrong">Why the other choices are wrong: A and B compare the wrong pipeline-register fields; C describes the older MEM/WB producer, not the EX/MEM hazard.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q80</strong> | D</p>
+    <div class="answer-correct"><strong>Slide 31:</strong> Class-like notation names a field stored in a pipeline register; ID/EX.RegisterRs is the rs field in ID/EX.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A, B, and C name different registers/fields.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q81</strong> | A</p>
+    <div class="answer-correct"><strong>Slide 33:</strong> The producer two cycles earlier has reached MEM/WB when the consumer is in EX.</div>
+    <div class="answer-wrong">Why the other choices are wrong: D and B are younger instructions; C is not a separate producer.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q82</strong> | C</p>
+    <div class="answer-correct"><strong>Slide 33:</strong> Register $1 is written twice; the second, newer add has priority, so its EX/MEM result is forwarded.</div>
+    <div class="answer-wrong">Why the other choices are wrong: B gives the older overwritten value; D is stale; A ignores forwarding.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q83</strong> | C</p>
+    <div class="answer-correct"><strong>Slide 35:</strong> MEM/WB forwards to Rs only if MEM/WB writes Rs and the newer EX/MEM instruction does not also write Rs.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A is exactly the case where EX/MEM has priority; B prevents MEM/WB forwarding; D checks Rt, not Rs.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q84</strong> | B</p>
+    <div class="answer-correct"><strong>Slide 35:</strong> ForwardB handles Rt; MEM/WB must write Rt, and the newer EX/MEM producer must not have priority for Rt.</div>
+    <div class="answer-wrong">Why the other choices are wrong: D has RegWrite 0 and checks Rs; A is the EX/MEM ForwardB=2 case; C does not identify a producer.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q85</strong> | D</p>
+    <div class="answer-correct"><strong>Slide 36:</strong> The unit compares source registers with EX/MEM and MEM/WB destinations and RegWrite signals, then outputs ForwardA/ForwardB selectors.</div>
+    <div class="answer-wrong">Why the other choices are wrong: B and C list unrelated signals; A reverses inputs and outputs.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q86</strong> | A</p>
+    <div class="answer-correct"><strong>Slides 32, 35–36:</strong> Forwarding conditions require RegWrite = 1; a non-writing instruction cannot be the producer, so it is ignored for that check.</div>
+    <div class="answer-wrong">Why the other choices are wrong: B forwards a non-result; C and D impose penalties not required by the equations.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q87</strong> | B</p>
+    <div class="answer-correct"><strong>Slides 32 and 35:</strong> Rs=$2 matches the newer EX/MEM producer, so ForwardA = 2. Rt=$3 matches MEM/WB and EX/MEM does not also write $3, so ForwardB = 1.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A swaps the two sources; C wrongly takes both operands from EX/MEM; D ignores both forwarding matches.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q88</strong> | C</p>
+    <div class="answer-correct"><strong>Slides 32 and 35–36:</strong> A producer must have RegWrite = 1. The EX/MEM instruction is ignored because it does not write $2, so the MEM/WB producer supplies the value and ForwardA = 1.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A forwards from a non-writing instruction; B reads the stale register-file value; D imposes a flush that the forwarding equations do not require.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q89</strong> | D</p>
+    <div class="answer-correct"><strong>Slide 37:</strong> $1 initially contains 101 and $3 contains 103, so $2 = 101 − 103 = −2; later instructions use −2 as an operand.</div>
+    <div class="answer-wrong">Why the other choices are wrong: C is the initial $2 value; A adds instead of subtracting; B is not the computed result.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q90</strong> | A</p>
+    <div class="answer-correct"><strong>Slide 38:</strong> In CC3, sub is in EX, and is in ID, and or is in IF.</div>
+    <div class="answer-wrong">Why the other choices are wrong: C and B scramble the order; D is the following cycle's front-of-pipeline arrangement.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q91</strong> | C</p>
+    <div class="answer-correct"><strong>Slide 39:</strong> $2 is the rs/first operand of and, and sub's result is in EX/MEM, so ForwardA = 2.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A would read stale 102; B is one cycle too early for MEM/WB; D controls the Rt operand, which is $5.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q92</strong> | B</p>
+    <div class="answer-correct"><strong>Slide 40:</strong> $2 is rt for or, and sub has advanced to MEM/WB, so ForwardB = 1.</div>
+    <div class="answer-wrong">Why the other choices are wrong: D and C control Rs ($6); A selects EX/MEM, but sub's result is now in MEM/WB.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q93</strong> | A</p>
+    <div class="answer-correct"><strong>Slide 37:</strong> sub makes $2 = 101−103 = −2, so add computes −2 + −2 = −4. By the time add reads registers in ID, sub has already written $2 in WB (first-half write, second-half read), so the register file already contains −2.</div>
+    <div class="answer-wrong">Why the other choices are wrong: B and C assign forwarding selections for an earlier consumer; D uses the initial $2 value instead of the sub result.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q94</strong> | B</p>
+    <div class="answer-correct"><strong>Slide 37:</strong> Initially $15 = 115. After sub, base register $2 = −2, so the effective address is 100 + (−2) = 98; the stored value is $15 = 115.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A ignores the initial-value rule and base register; C swaps value and address roles; D uses the initial $2 = 102 instead of −2.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q95</strong> | B</p>
+    <div class="answer-correct"><strong>Slide 41:</strong> The value is not available when SUB enters EX; forwarding cannot move it backward in time, so one stall is necessary.</div>
+    <div class="answer-wrong">Why the other choices are wrong: C assumes the load result exists before MEM; D discards SUB; A delays the producer rather than the consumer.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q96</strong> | B</p>
+    <div class="answer-correct"><strong>Slide 41:</strong> Forwarding routes an already-produced pipeline-register value; it cannot make a future load result available earlier.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A is wrong because the load result does not exist at the beginning of CC4.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q97</strong> | D</p>
+    <div class="answer-correct"><strong>Slides 41–45:</strong> One bubble delays SUB so the load result can be forwarded when SUB reaches EX.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A ignores the timing gap; B is the stall-only ALU example; C is excessive.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q98</strong> | A</p>
+    <div class="answer-correct"><strong>Slide 45:</strong> The one-cycle bubble shifts the sequence so OR reaches WB in CC9; the table spans nine clock cycles.</div>
+    <div class="answer-wrong">Why the other choices are wrong: D omits the stall effect; B ends at SUB's WB; C adds an unnecessary extra cycle.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q99</strong> | C</p>
+    <div class="answer-correct"><strong>Slides 11 and 43–45:</strong> When SUB stalls, later-issued AND and OR are held behind it, even though forwarding later supplies R1.</div>
+    <div class="answer-wrong">Why the other choices are wrong: B and A name hazards not in the sequence; D reverses their register roles—they read R1.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q100</strong> | C</p>
+    <div class="answer-correct"><strong>Slides 17 and 41:</strong> Stalls/instruction = 0.25×0.40×1 = 0.10; CPI<sub>pipelined</sub>=1.10; speedup=4.4÷1.10=4.00×.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A uses only the load fraction; B uses only the dependent fraction; D omits the ideal CPI of 1.</div>
+  </div>
+  <div class="answer-section">
+    <p><strong>Q101</strong> | B</p>
+    <div class="answer-correct"><strong>Slides 41–45:</strong> The load-use bubble delays ADD by one cycle. When SUB reaches EX, ADD is in MEM with its result in EX/MEM, so ForwardA = 2. One cycle later OR reaches EX while ADD is in WB with its result in MEM/WB, so ForwardA = 1.</div>
+    <div class="answer-wrong">Why the other choices are wrong: A reverses the producer locations; C keeps OR on the EX/MEM path one cycle too long; D ignores that R3 has not yet been written when these consumers execute.</div>
+  </div>
+
+  
+
+
+
+
+<style>
+.choice{cursor:pointer}
+.choice.picked-correct{background:#dcfce7!important;border:1px solid #22c55e;color:#14532d;font-weight:700}
+.choice.picked-wrong{background:#fef2f2!important;border:1px solid #ef4444;color:#7f1d1d;font-weight:700}
+.choice.reveal-correct{background:#dcfce7!important;border:1px dashed #22c55e;color:#14532d}
+.explain-box{display:none;margin-top:10px;background:#f0fdf4;border:1px solid #86efac;border-radius:6px;padding:10px 14px;font-size:10pt}
+.explain-box.show{display:block}
+.explain-box .verdict{font-weight:800;margin-bottom:6px}
+.diff-badge{display:inline-block;padding:1px 10px;border-radius:999px;font-size:8.5pt;font-weight:700;margin-inline-start:8px;vertical-align:middle}
+.diff-easy{background:#dcfce7;color:#14532d}.diff-med{background:#fef3c7;color:#92400e}.diff-hard{background:#fee2e2;color:#7f1d1d}
+#score-bar{position:fixed;top:0;left:0;right:0;z-index:999;background:#0f172a;color:#f8fafc;text-align:center;padding:8px;font-family:'Segoe UI',Arial,sans-serif;font-size:14px}
+#score-bar button{margin-inline-start:10px;padding:3px 12px;border-radius:6px;border:0;background:#3b82f6;color:#fff;cursor:pointer}
+@media print{#score-bar{display:none}.explain-box{display:block}}
+</style>
+<script>
+(function(){
+  var sections=[].slice.call(document.querySelectorAll('.answer-section'));
+  var answers=sections.map(function(s){
+    var m=s.textContent.match(/Q\s*\d+\s*\|\s*\[?([A-D])\]?/);
+    return m?m[1]:null;
+  });
+  var bar=document.createElement('div');bar.id='score-bar';
+  bar.innerHTML='النتيجة: <span id="sc">0</span> صح من <span id="dn">0</span> &nbsp;|&nbsp; اختار الإجابة وهيظهر الشرح ومكانها في السلايد<button id="rst">ابدأ من الأول</button><button id="key">إظهار/إخفاء مفتاح الإجابات</button>';
+  document.body.appendChild(bar);
+  document.body.style.paddingTop='46px';
+  sections.forEach(function(s){s.style.display='none';});
+  document.querySelectorAll('.section-divider').forEach(function(d){
+    if(/answer key/i.test(d.textContent)) d.style.display='none';
+  });
+  var keyShown=false;
+  document.getElementById('key').addEventListener('click',function(){
+    keyShown=!keyShown;
+    sections.forEach(function(s){s.style.display=keyShown?'':'none';});
+    document.querySelectorAll('.section-divider').forEach(function(d){
+      if(/answer key/i.test(d.textContent)) d.style.display=keyShown?'':'none';
+    });
+  });
+  var correct=0,done=0;
+  document.querySelectorAll('.question-box').forEach(function(box,idx){
+    var ans=answers[idx]; if(!ans) return;
+    var choices=box.querySelectorAll('.choice');
+    var exp=document.createElement('div');exp.className='explain-box';
+    box.appendChild(exp);
+    choices.forEach(function(ch,i){
+      var letter='ABCD'[i];
+      ch.addEventListener('click',function(){
+        if(box.dataset.done) return;
+        box.dataset.done='1'; done++;
+        var ok=(letter===ans);
+        if(ok){ch.classList.add('picked-correct');correct++;}
+        else{ch.classList.add('picked-wrong');
+          choices.forEach(function(c2,j){if('ABCD'[j]===ans)c2.classList.add('reveal-correct');});}
+        exp.innerHTML='<div class="verdict">'+(ok?'✅ صح! أحسنت':'❌ غلط، الصح '+ans)+'</div>'+sections[idx].innerHTML;
+        exp.classList.add('show');
+        document.getElementById('sc').textContent=correct;
+        document.getElementById('dn').textContent=done;
+      });
+    });
+  });
+  document.getElementById('rst').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>

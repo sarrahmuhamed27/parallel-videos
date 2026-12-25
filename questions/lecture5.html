@@ -1,0 +1,2379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CS471 Parallel Processing — Lecture 5: Arithmetic Pipelining, Vector and Array Processors</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    @page { size: A4; margin: 18mm; }
+    body { font-family: 'Segoe UI', 'Cairo', Arial, sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.65; font-size: 10.5pt; max-width: 174mm; margin: 0 auto; padding: 12mm; }
+    .header-box { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #f8fafc; padding: 18px 22px; border-radius: 10px; text-align: center; margin-bottom: 20px; }
+    .section-divider { border-top: 2px solid #3b82f6; border-bottom: 1px solid #cbd5e1; padding: 10px 0; margin: 20px 0 14px 0; font-weight: 700; color: #1e40af; font-size: 11pt; text-transform: uppercase; letter-spacing: 0.04em; }
+    .question-box { background: #ffffff; border: 1px solid #e2e8f0; border-left: 3px solid #3b82f6; border-radius: 6px; padding: 12px 16px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+    .choice { padding: 4px 10px; margin: 2px 0; border-radius: 3px; }
+    .choice:hover { background: #f1f5f9; }
+    .tf-box { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 4px; padding: 4px 8px; display: inline-block; font-weight: 600; color: #92400e; }
+    .calc-box { background: #faf5ff; border: 1px solid #d8b4fe; border-radius: 6px; padding: 12px 16px; margin: 8px 0; font-family: 'Courier New', monospace; font-size: 9.5pt; }
+    .svg-diagram-box { background: #ffffff; border: 2px solid #0284c7; border-radius: 8px; padding: 14px 16px; margin: 10px 0; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.15); }
+    .svg-diagram-box .diagram-title { font-weight: 700; color: #0c4a6e; font-size: 9.5pt; margin-bottom: 10px; border-bottom: 1px dashed #bae6fd; padding-bottom: 6px; text-align: center; }
+    .svg-diagram-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+    .svg-diagram-box .diagram-caption { font-size: 9pt; color: #64748b; text-align: center; margin-top: 8px; font-style: italic; }
+    .array-box { background: #ffffff; border: 2px solid #f97316; border-radius: 8px; padding: 14px 16px; margin: 10px 0; font-family: 'Courier New', monospace; font-size: 12pt; text-align: center; }
+    .array-box .array-title { font-weight: 700; color: #c2410c; font-size: 9.5pt; margin-bottom: 8px; }
+    .array-element { display: inline-block; width: 40px; height: 40px; line-height: 40px; background: #E0F2FE; border: 1px solid #0284C7; margin: 2px; border-radius: 4px; font-weight: bold; color: #0C4A6E; }
+    .array-element.highlight { background: #FEF3C7; border-color: #F59E0B; color: #92400E; }
+    .answer-section { background: #f0fdf4; border: 1px solid #86efac; border-radius: 6px; padding: 10px 14px; margin: 6px 0; }
+    .answer-correct { background: #dcfce7; border-left: 3px solid #22c55e; padding: 6px 10px; margin: 4px 0; border-radius: 0 4px 4px 0; color: #14532d; }
+    .answer-wrong { background: #fef2f2; border-left: 3px solid #ef4444; padding: 6px 10px; margin: 4px 0; border-radius: 0 4px 4px 0; color: #7f1d1d; }
+    .step-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 8px 12px; margin: 6px 0; font-family: 'Courier New', monospace; font-size: 10pt; }
+    .footer-box { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #f8fafc; padding: 18px 22px; border-radius: 10px; text-align: center; margin-top: 24px; }
+    @media print {
+      body { background: #ffffff; padding: 0; font-size: 10pt; }
+      .header-box, .footer-box, .question-box, .calc-box, .svg-diagram-box, .array-box, .answer-section, .answer-correct, .answer-wrong, .section-divider { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .question-box, .calc-box, .svg-diagram-box, .array-box, .answer-section { page-break-inside: avoid; break-inside: avoid; }
+      .choice:hover { background: transparent; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-box">
+    <h2>CS471 Parallel Processing — Lecture 5: Arithmetic Pipelining, Vector and Array Processors</h2>
+    <p>سهل / متوسط / صعب — Easy / Medium / Hard | Answer Key Included</p>
+  </div>
+
+  <div class="section-divider">Questions</div>
+  <div class="question-box">
+    <p><strong>Q1.</strong>  Arithmetic pipelining improves performance mainly by:</p>
+    <div class="choice">A) Executing all operations in one clock cycle</div>
+    <div class="choice">B) Removing the need for floating-point hardware</div>
+    <div class="choice">C) Dividing an arithmetic operation into smaller independent stages so multiple operations overlap in different stages</div>
+    <div class="choice">D) Increasing the clock frequency of a single operation</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q2.</strong>  Which statement best describes arithmetic pipelining?</p>
+    <div class="choice">A) A cache replacement policy</div>
+    <div class="choice">B) A memory organization technique</div>
+    <div class="choice">C) A type of instruction pipeline designed for arithmetic operations that break into sequential stages</div>
+    <div class="choice">D) A branch prediction method</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q3.</strong>  Arithmetic pipelining is widely used in:</p>
+    <div class="choice">A) Network switches only</div>
+    <div class="choice">B) Disk controllers only</div>
+    <div class="choice">C) Text editors only</div>
+    <div class="choice">D) High-performance processors, scientific computing, and digital signal processing</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q4.</strong>  In an arithmetic pipeline, while Stage 2 works on operation 1:</p>
+    <div class="choice">A) Operation 2 must restart from Stage 2</div>
+    <div class="choice">B) The pipeline must be flushed</div>
+    <div class="choice">C) All other stages must wait</div>
+    <div class="choice">D) Stage 1 can already start on operation 2</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q5.</strong>  After an arithmetic pipeline is full, a new result can be produced:</p>
+    <div class="choice">A) Every two clock cycles</div>
+    <div class="choice">B) Every k cycles, where k is the number of stages</div>
+    <div class="choice">C) Every clock cycle</div>
+    <div class="choice">D) Only after all operations finish</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q6.</strong>  The correct order of floating-point addition steps is:</p>
+    <div class="choice">A) Round → Align → Normalize → Add mantissas</div>
+    <div class="choice">B) Normalize → Align → Round → Add mantissas</div>
+    <div class="choice">C) Align exponents → Add/subtract mantissas → Normalize → Round → Store</div>
+    <div class="choice">D) Add mantissas → Align → Store → Normalize</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q7.</strong>  In MIPS, the instruction <code>add.s $f2, $f4, $f6</code> means:</p>
+    <div class="choice">A) Integer add of $f4 and $f6 into $f2</div>
+    <div class="choice">B) Single-precision floating-point add: $f2 = $f4 + $f6</div>
+    <div class="choice">C) Load $f2 from memory</div>
+    <div class="choice">D) Vector add of 64 elements</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q8.</strong>  In a 4-stage FP-add pipeline (Align, Mantissa, Normalize, Round/Store), in cycle 3 the first instruction is in ____ and the second instruction is in ____.</p>
+    <div class="choice">A) Round; Normalize</div>
+    <div class="choice">B) Align; Mantissa</div>
+    <div class="choice">C) Normalize; Mantissa</div>
+    <div class="choice">D) Mantissa; Align</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q9.</strong>  A single FP addition takes 4 cycles in a 4-stage FPU pipeline, yet throughput is one result per cycle once filled. This is because:</p>
+    <div class="choice">A) The clock is 4× faster</div>
+    <div class="choice">B) Each operation is shortened to 1 cycle</div>
+    <div class="choice">C) Rounding is skipped</div>
+    <div class="choice">D) Operations overlap in different stages (latency stays 4 cycles, throughput rises)</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q10.</strong>  In MIPS, simple integer arithmetic (add, sub, and) is handled by:</p>
+    <div class="choice">A) The MEM stage</div>
+    <div class="choice">B) Coprocessor 1</div>
+    <div class="choice">C) A separate vector unit</div>
+    <div class="choice">D) Fitting entirely in the EX stage, leaving the pipeline unchanged</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q11.</strong>  In MIPS, floating-point operations are executed by:</p>
+    <div class="choice">A) Coprocessor 1, the FPU</div>
+    <div class="choice">B) The instruction cache</div>
+    <div class="choice">C) Coprocessor 0</div>
+    <div class="choice">D) The integer ALU only</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q12.</strong>  The base MIPS integer pipeline stages in order are:</p>
+    <div class="choice">A) IF, ID, EX, MEM, WB</div>
+    <div class="choice">B) ID, IF, EX, MEM, WB</div>
+    <div class="choice">C) IF, EX, ID, WB, MEM</div>
+    <div class="choice">D) IF, ID, MEM, EX, WB</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q13.</strong>  TRUE or FALSE: Inside the EX stage, the floating-point hardware is actually a sub-pipeline for multi-stage arithmetic.</p>
+    <div class="choice">A) <span class='tf-box'>FALSE</span></div>
+    <div class="choice">B) <span class='tf-box'>TRUE</span></div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q14.</strong>  Complex FP operations cannot complete in a single cycle mainly because they involve:</p>
+    <div class="choice">A) Instruction fetch</div>
+    <div class="choice">B) Branch resolution</div>
+    <div class="choice">C) Only a register write</div>
+    <div class="choice">D) Multiple steps: exponent alignment, mantissa operation, normalization, and rounding</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q15.</strong>  With a 4-stage arithmetic pipeline, how many cycles are needed to complete 10 independent FP additions (no stalls)?</p>
+    <div class="choice">A) 13</div>
+    <div class="choice">B) 14</div>
+    <div class="choice">C) 40</div>
+    <div class="choice">D) 10</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q16.</strong>  With a 5-stage arithmetic pipeline, 20 independent operations complete in ____ cycles (no stalls).</p>
+    <div class="choice">A) 20</div>
+    <div class="choice">B) 100</div>
+    <div class="choice">C) 24</div>
+    <div class="choice">D) 25</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q17.</strong>  A 4-stage pipeline processes 100 FP additions. Speedup over a non-pipelined unit (4 cycles per operation) is approximately:</p>
+    <div class="choice">A) 1.03</div>
+    <div class="choice">B) 3.88</div>
+    <div class="choice">C) 25</div>
+    <div class="choice">D) 4.00</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q18.</strong>  In the diagram below, which stage immediately follows mantissa operation?<div class="svg-diagram-box"><div class="diagram-title">Arithmetic Pipeline Stages</div>
+<svg viewBox="0 0 640 110" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="640" height="110" fill="#F8FAFC" rx="8"/>
+<defs><marker id="ar" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0,10 3.5,0 7" fill="#64748B"/></marker></defs>
+<g font-family="Arial" font-size="13" text-anchor="middle">
+<rect x="10" y="35" width="130" height="42" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/><text x="75" y="61" fill="#0C4A6E">1. Align</text>
+<rect x="175" y="35" width="130" height="42" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/><text x="240" y="61" fill="#14532D">2. Mantissa Op</text>
+<rect x="340" y="35" width="130" height="42" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/><text x="405" y="61" fill="#92400E">3. Normalize</text>
+<rect x="505" y="35" width="125" height="42" rx="8" fill="#FCE7F3" stroke="#DB2777" stroke-width="2"/><text x="567" y="61" fill="#831843">4. Round/Store</text>
+<line x1="142" y1="56" x2="172" y2="56" stroke="#64748B" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="307" y1="56" x2="337" y2="56" stroke="#64748B" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="472" y1="56" x2="502" y2="56" stroke="#64748B" stroke-width="2" marker-end="url(#ar)"/></g></svg>
+<div class="diagram-caption">Four-stage floating-point arithmetic pipeline</div></div></p>
+    <div class="choice">A) Normalize</div>
+    <div class="choice">B) Align</div>
+    <div class="choice">C) Store only</div>
+    <div class="choice">D) Round/Store</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q19.</strong>  In the diagram above, if operation 1 is in the Normalize stage, operation 2 (started one cycle later) is in:</p>
+    <div class="choice">A) Round/Store</div>
+    <div class="choice">B) Align</div>
+    <div class="choice">C) Mantissa Op</div>
+    <div class="choice">D) It has finished</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q20.</strong>  Floating-point representation is needed because fixed-point representation:</p>
+    <div class="choice">A) Cannot represent integers</div>
+    <div class="choice">B) Uses too many registers</div>
+    <div class="choice">C) Cannot represent very small or very large numbers without losing accuracy</div>
+    <div class="choice">D) Is always faster</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q21.</strong>  The decimal number 12.34 × 10<sup>7</sup> can also be written as:</p>
+    <div class="choice">A) 123.4 × 10<sup>7</sup></div>
+    <div class="choice">B) 0.1234 × 10<sup>5</sup></div>
+    <div class="choice">C) 1.234 × 10<sup>9</sup></div>
+    <div class="choice">D) 0.1234 × 10<sup>9</sup></div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q22.</strong>  In IEEE 754 normalized form 1.f × 2<sup>E</sup>, the leading 1 is:</p>
+    <div class="choice">A) Stored in the sign field</div>
+    <div class="choice">B) Stored in the exponent</div>
+    <div class="choice">C) Implicit/hidden — not stored; only fraction f is stored</div>
+    <div class="choice">D) Always zero</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q23.</strong>  The hidden-bit technique in IEEE 754 gives the benefit of:</p>
+    <div class="choice">A) Faster exponent alignment</div>
+    <div class="choice">B) Exact representation of all decimals</div>
+    <div class="choice">C) One extra bit of precision for free</div>
+    <div class="choice">D) No need for normalization</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q24.</strong>  TRUE or FALSE: In IEEE 754 single precision, the stored mantissa field holds 23 fraction bits.</p>
+    <div class="choice">A) <span class='tf-box'>FALSE</span></div>
+    <div class="choice">B) <span class='tf-box'>TRUE</span></div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q25.</strong>  Before adding two floating-point numbers, exponents must be equal so that:</p>
+    <div class="choice">A) Rounding is avoided</div>
+    <div class="choice">B) The binary points line up, like aligning decimal points</div>
+    <div class="choice">C) The mantissas become integers</div>
+    <div class="choice">D) The signs match</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q26.</strong>  To align exponents, you shift the mantissa of the number with the ____ exponent to the ____ by the exponent difference.</p>
+    <div class="choice">A) Larger; right</div>
+    <div class="choice">B) Smaller; right</div>
+    <div class="choice">C) Smaller; left</div>
+    <div class="choice">D) Larger; left</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q27.</strong>  A = 1.010 × 2<sup>5</sup>, B = 1.110 × 2<sup>3</sup>. After alignment B becomes:</p>
+    <div class="choice">A) 0.1110 × 2<sup>5</sup></div>
+    <div class="choice">B) 11.10 × 2<sup>5</sup></div>
+    <div class="choice">C) 1.110 × 2<sup>5</sup></div>
+    <div class="choice">D) 0.0111 × 2<sup>5</sup></div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q28.</strong>  A = 1.100 × 2<sup>6</sup>, B = 1.010 × 2<sup>4</sup>. After alignment, B =</p>
+    <div class="choice">A) 0.1010 × 2<sup>6</sup></div>
+    <div class="choice">B) 0.001010 × 2<sup>6</sup></div>
+    <div class="choice">C) 0.01010 × 2<sup>6</sup></div>
+    <div class="choice">D) 1.010 × 2<sup>6</sup></div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q29.</strong>  A = 1.010 × 2<sup>5</sup> and aligned B = 0.0111 × 2<sup>5</sup>. The mantissa sum is:</p>
+    <div class="choice">A) 1.1011</div>
+    <div class="choice">B) 10.101</div>
+    <div class="choice">C) 0.1111</div>
+    <div class="choice">D) 1.1111</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q30.</strong>  Compute 1.100 × 2<sup>4</sup> + 1.010 × 2<sup>2</sup> (align, then add mantissas):</p>
+    <div class="choice">A) 1.1101 × 2<sup>2</sup></div>
+    <div class="choice">B) 10.110 × 2<sup>4</sup></div>
+    <div class="choice">C) 1.1010 × 2<sup>4</sup></div>
+    <div class="choice">D) 1.1101 × 2<sup>4</sup></div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q31.</strong>  Compute fully: 1.110 × 2<sup>4</sup> + 1.010 × 2<sup>2</sup>, then normalize. The result is:</p>
+    <div class="choice">A) 1.1111 × 2<sup>4</sup></div>
+    <div class="choice">B) 10.00010 × 2<sup>4</sup></div>
+    <div class="choice">C) 1.00001 × 2<sup>5</sup></div>
+    <div class="choice">D) 1.1010 × 2<sup>4</sup></div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q32.</strong>  Normalization means the result is expressed as:</p>
+    <div class="choice">A) 0.xxxx × 2<sup>n</sup></div>
+    <div class="choice">B) 1.xxxx × 2<sup>n</sup> — exactly one non-zero digit (1) before the binary point</div>
+    <div class="choice">C) 10.xxxx × 2<sup>n</sup></div>
+    <div class="choice">D) xxxx.1 × 2<sup>n</sup></div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q33.</strong>  Normalize 10.1010 × 2<sup>8</sup>:</p>
+    <div class="choice">A) 0.101010 × 2<sup>9</sup></div>
+    <div class="choice">B) 1.01010 × 2<sup>7</sup></div>
+    <div class="choice">C) 10.1010 × 2<sup>9</sup></div>
+    <div class="choice">D) 1.01010 × 2<sup>9</sup></div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q34.</strong>  Normalize 0.00101 × 2<sup>7</sup>:</p>
+    <div class="choice">A) 0.101 × 2<sup>5</sup></div>
+    <div class="choice">B) 1.01 × 2<sup>4</sup></div>
+    <div class="choice">C) 1.01 × 2<sup>7</sup></div>
+    <div class="choice">D) 1.01 × 2<sup>10</sup></div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q35.</strong>  If a mantissa result is 11.011 × 2<sup>5</sup>, normalization gives:</p>
+    <div class="choice">A) 1.1011 × 2<sup>6</sup></div>
+    <div class="choice">B) 0.11011 × 2<sup>6</sup></div>
+    <div class="choice">C) 1.1011 × 2<sup>4</sup></div>
+    <div class="choice">D) 11.011 × 2<sup>6</sup></div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q36.</strong>  TRUE or FALSE: If the mantissa result is too small (0.0xxxx), you shift it right and increase the exponent.</p>
+    <div class="choice">A) <span class='tf-box'>TRUE</span></div>
+    <div class="choice">B) <span class='tf-box'>FALSE</span></div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q37.</strong>  Rounding is necessary because:</p>
+    <div class="choice">A) Exponents overflow</div>
+    <div class="choice">B) The mantissa can store only a limited number of bits, so extra bits must be fitted with minimum error</div>
+    <div class="choice">C) Normalization always fails</div>
+    <div class="choice">D) Signs must be removed</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q38.</strong>  The four common IEEE rounding modes are:</p>
+    <div class="choice">A) Nearest-even, toward zero (truncate), toward +∞, toward −∞</div>
+    <div class="choice">B) Up, down, left, right</div>
+    <div class="choice">C) Nearest-odd, ceiling, floor, banker's only</div>
+    <div class="choice">D) Truncate, normalize, align, store</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q39.</strong>  Rounding toward +∞ is also called ____, and rounding toward −∞ is also called ____.</p>
+    <div class="choice">A) Floor; ceiling</div>
+    <div class="choice">B) Ceiling; floor</div>
+    <div class="choice">C) Truncate; nearest-even</div>
+    <div class="choice">D) Guard; sticky</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q40.</strong>  The default IEEE 754 rounding mode is:</p>
+    <div class="choice">A) Round to nearest (even)</div>
+    <div class="choice">B) Toward −∞</div>
+    <div class="choice">C) Toward zero</div>
+    <div class="choice">D) Toward +∞</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q41.</strong>  Guard, Round and Sticky (GRS) bits are:</p>
+    <div class="choice">A) A rounding mode</div>
+    <div class="choice">B) Used only for multiplication</div>
+    <div class="choice">C) Extra bits beyond the mantissa that inform the rounding decision; the mode decides how they are used</div>
+    <div class="choice">D) Stored in the exponent</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q42.</strong>  The Sticky bit S is defined as:</p>
+    <div class="choice">A) The first discarded bit</div>
+    <div class="choice">B) The second discarded bit</div>
+    <div class="choice">C) The OR of all bits beyond the Round bit (1 if any are set)</div>
+    <div class="choice">D) The LSB of the mantissa</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q43.</strong>  Only three extra bits (G, R, S) are kept because they are sufficient to decide:</p>
+    <div class="choice">A) How far the true value is from the retained value / whether information was discarded</div>
+    <div class="choice">B) The exponent value</div>
+    <div class="choice">C) Whether normalization is needed</div>
+    <div class="choice">D) The sign of the result</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q44.</strong>  In round-to-nearest-even, GRS = 100 means:</p>
+    <div class="choice">A) More than halfway — round up</div>
+    <div class="choice">B) Exactly halfway — round to make the mantissa LSB even</div>
+    <div class="choice">C) Exactly representable — keep</div>
+    <div class="choice">D) Less than halfway — round down</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q45.</strong>  In round-to-nearest-even, GRS = 011 means:</p>
+    <div class="choice">A) Round up</div>
+    <div class="choice">B) Keep, exactly representable</div>
+    <div class="choice">C) Exactly halfway</div>
+    <div class="choice">D) Round down (truncate)</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q46.</strong>  In round-to-nearest-even, GRS = 111 means:</p>
+    <div class="choice">A) Round up</div>
+    <div class="choice">B) Exactly halfway</div>
+    <div class="choice">C) Keep</div>
+    <div class="choice">D) Round down</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q47.</strong>  Mantissa 1.0110 with GRS = 100, round-to-nearest-even. Final mantissa:</p>
+    <div class="choice">A) 1.0101</div>
+    <div class="choice">B) 1.1000</div>
+    <div class="choice">C) 1.0111</div>
+    <div class="choice">D) 1.0110</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q48.</strong>  Mantissa 1.0101 with GRS = 100, round-to-nearest-even. Final mantissa:</p>
+    <div class="choice">A) 1.0100</div>
+    <div class="choice">B) 1.0110</div>
+    <div class="choice">C) 1.0101</div>
+    <div class="choice">D) 1.0111</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q49.</strong>  Mantissa 1.0110 with GRS = 111, round-to-nearest-even. Final mantissa:</p>
+    <div class="choice">A) 1.0101</div>
+    <div class="choice">B) 1.0110</div>
+    <div class="choice">C) 1.0111</div>
+    <div class="choice">D) 1.1000</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q50.</strong>  Mantissa 1.0110 with GRS = 011, round-to-nearest-even. Final mantissa:</p>
+    <div class="choice">A) 1.0101</div>
+    <div class="choice">B) 1.0111</div>
+    <div class="choice">C) 1.1000</div>
+    <div class="choice">D) 1.0110</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q51.</strong>  A mantissa ending in LSB = 0 is called ____ and LSB = 1 is ____ in round-to-nearest-even.</p>
+    <div class="choice">A) Odd; even</div>
+    <div class="choice">B) Even; odd</div>
+    <div class="choice">C) Positive; negative</div>
+    <div class="choice">D) Normalized; denormalized</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q52.</strong>  Rounding toward −∞ (down) of a positive number with dropped bits does what?</p>
+    <div class="choice">A) Truncates (drops extra bits)</div>
+    <div class="choice">B) Rounds to even</div>
+    <div class="choice">C) Adds 1 then truncates</div>
+    <div class="choice">D) Increments the mantissa</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q53.</strong>  Rounding toward −∞ of −1.0001111 (×2<sup>5</sup>, GRS=111, keep 4 fraction bits) gives:</p>
+    <div class="choice">A) −1.0010 × 2<sup>5</sup> = −36</div>
+    <div class="choice">B) −1.0000 × 2<sup>5</sup> = −32</div>
+    <div class="choice">C) −1.0001 × 2<sup>5</sup> = −34</div>
+    <div class="choice">D) −1.0011 × 2<sup>5</sup> = −38</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q54.</strong>  Rounding toward +∞ (up) of +1.0001111 (×2<sup>5</sup>, GRS=111, keep 4 fraction bits) gives:</p>
+    <div class="choice">A) +1.0000 × 2<sup>5</sup> = +32</div>
+    <div class="choice">B) +1.0001 × 2<sup>5</sup> = +34</div>
+    <div class="choice">C) +1.0010 × 2<sup>5</sup> = +36</div>
+    <div class="choice">D) +1.0011 × 2<sup>5</sup> = +38</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q55.</strong>  Keep 4 fraction bits. Round −1.0001111 × 2<sup>5</sup> toward +∞ and toward −∞ respectively:</p>
+    <div class="choice">A) −36; −34</div>
+    <div class="choice">B) −34; −36</div>
+    <div class="choice">C) −32; −36</div>
+    <div class="choice">D) −34; −34</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q56.</strong>  Rounding toward +∞ of a negative number with dropped bits does what?</p>
+    <div class="choice">A) Rounds to even</div>
+    <div class="choice">B) Negates the number</div>
+    <div class="choice">C) Truncates</div>
+    <div class="choice">D) Increments the mantissa</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q57.</strong>  Rounding toward zero (truncate) of a negative number with dropped bits:</p>
+    <div class="choice">A) Makes it more negative</div>
+    <div class="choice">B) Moves it toward zero by simply dropping the extra bits</div>
+    <div class="choice">C) Rounds to even</div>
+    <div class="choice">D) Always increments the mantissa</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q58.</strong>  TRUE or FALSE: Round-down (toward −∞) and truncation differ for negative numbers.</p>
+    <div class="choice">A) <span class='tf-box'>FALSE</span></div>
+    <div class="choice">B) <span class='tf-box'>TRUE</span></div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q59.</strong>  Using the summary examples, round-to-nearest-even of 1.01100 (keep 2 fraction bits) gives:</p>
+    <div class="choice">A) 1.01</div>
+    <div class="choice">B) 1.10</div>
+    <div class="choice">C) 1.00</div>
+    <div class="choice">D) 1.11</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q60.</strong>  Truncating 1.00100 to 2 fraction bits gives ____, while rounding up gives ____.</p>
+    <div class="choice">A) 1.01; 1.01</div>
+    <div class="choice">B) 1.01; 1.00</div>
+    <div class="choice">C) 1.00; 1.01</div>
+    <div class="choice">D) 1.00; 1.00</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q61.</strong>  Extra bits are 101101 and 4 fraction bits are stored (mantissa 1.1011). G, R, S are:</p>
+    <div class="choice">A) G=0, R=1, S=1 → GRS=011</div>
+    <div class="choice">B) G=1, R=0, S=1 → GRS=101</div>
+    <div class="choice">C) G=1, R=1, S=1 → GRS=111</div>
+    <div class="choice">D) G=1, R=0, S=0 → GRS=100</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q62.</strong>  Six extra bits are 100001. The GRS value is:</p>
+    <div class="choice">A) 110</div>
+    <div class="choice">B) 100</div>
+    <div class="choice">C) 101</div>
+    <div class="choice">D) 001</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q63.</strong>  Six extra bits are 011000. The GRS value is:</p>
+    <div class="choice">A) 010</div>
+    <div class="choice">B) 110</div>
+    <div class="choice">C) 011</div>
+    <div class="choice">D) 111</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q64.</strong>  Six extra bits are 110000. Round-to-nearest-even action:</p>
+    <div class="choice">A) Keep, exactly representable</div>
+    <div class="choice">B) Round down</div>
+    <div class="choice">C) Halfway — to even</div>
+    <div class="choice">D) Round up (more than halfway)</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q65.</strong>  If all extra bits are zero (GRS = 000), the value is:</p>
+    <div class="choice">A) Rounded up</div>
+    <div class="choice">B) Exactly representable — keep, no rounding</div>
+    <div class="choice">C) Halfway</div>
+    <div class="choice">D) Rounded toward −∞</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q66.</strong>  A positive number has GRS = 001. Rounding toward +∞ will:</p>
+    <div class="choice">A) Increment the mantissa, because (G ∨ R ∨ S) = 1</div>
+    <div class="choice">B) Keep the mantissa</div>
+    <div class="choice">C) Round to even</div>
+    <div class="choice">D) Truncate to zero</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q67.</strong>  A positive number has GRS = 000. Rounding toward +∞ will:</p>
+    <div class="choice">A) Keep the mantissa</div>
+    <div class="choice">B) Increment the mantissa</div>
+    <div class="choice">C) Truncate the exponent</div>
+    <div class="choice">D) Round down</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q68.</strong>  Mantissa 1.1111 with extra bits 100001 (keep 4 fraction bits), round-to-nearest-even. The final result is:</p>
+    <div class="choice">A) 1.1111, exponent unchanged</div>
+    <div class="choice">B) 1.0000 with exponent increased by 1</div>
+    <div class="choice">C) 1.1110, exponent unchanged</div>
+    <div class="choice">D) 10.1111, exponent unchanged</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q69.</strong>  A vector processor is best described as a CPU that:</p>
+    <div class="choice">A) Only runs scalar code</div>
+    <div class="choice">B) Has no registers</div>
+    <div class="choice">C) Executes many instructions on one data element</div>
+    <div class="choice">D) Executes one instruction on many data elements simultaneously (SIMD)</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q70.</strong>  Scalar processing of C[i] = A[i] + B[i] for 4 elements requires ____ add instructions; a vector processor uses ____.</p>
+    <div class="choice">A) 2; 2</div>
+    <div class="choice">B) 4; 4</div>
+    <div class="choice">C) 1; 4</div>
+    <div class="choice">D) 4; 1 (VADD)</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q71.</strong>  VADD V1, V2, V3 means:</p>
+    <div class="choice">A) V1 = V2[0] + V3[0] only</div>
+    <div class="choice">B) V1 = V2 + V3 element by element</div>
+    <div class="choice">C) V1 = sum of all elements of V2 and V3</div>
+    <div class="choice">D) V2 = V1 + V3</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q72.</strong>  Which instruction loads a whole vector from memory into a vector register?</p>
+    <div class="choice">A) VSTORE</div>
+    <div class="choice">B) VSUM</div>
+    <div class="choice">C) VLOAD</div>
+    <div class="choice">D) VMUL</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q73.</strong>  Which instruction stores a whole vector register back to memory?</p>
+    <div class="choice">A) VLOAD</div>
+    <div class="choice">B) VSUM</div>
+    <div class="choice">C) VSTORE</div>
+    <div class="choice">D) VMUL</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q74.</strong>  VSUB V1, V2, V3 and VDIV V1, V2, V3 mean respectively:</p>
+    <div class="choice">A) V1 = V3 − V2; V1 = V3 ÷ V2</div>
+    <div class="choice">B) V1 = V2 − V3; V1 = V2 ÷ V3, element by element</div>
+    <div class="choice">C) Scalar subtract; scalar divide</div>
+    <div class="choice">D) V1 = sum(V2); V1 = sum(V3)</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q75.</strong>  A = [2,4,6,8], B = [1,3,5,7]. VADD gives C =</p>
+    <div class="choice">A) [1,1,1,1]</div>
+    <div class="choice">B) [3,7,11,14]</div>
+    <div class="choice">C) [2,12,30,56]</div>
+    <div class="choice">D) [3,7,11,15]</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q76.</strong>  For matrices A (row1 = [1,2,3]) and B (col1 = [9,6,3]), C<sub>11</sub> =</p>
+    <div class="choice">A) 18</div>
+    <div class="choice">B) 84</div>
+    <div class="choice">C) 30</div>
+    <div class="choice">D) 24</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q77.</strong>  C<sub>23</sub> for A row2 = [4,5,6] and B col3 = [7,4,1] equals:</p>
+    <div class="choice">A) 69</div>
+    <div class="choice">B) 84</div>
+    <div class="choice">C) 90</div>
+    <div class="choice">D) 54</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q78.</strong>  The full product C = A×B for the lecture matrices has third row:</p>
+    <div class="choice">A) [30, 24, 18]</div>
+    <div class="choice">B) [90, 114, 138]</div>
+    <div class="choice">C) [138, 114, 90]</div>
+    <div class="choice">D) [84, 69, 54]</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q79.</strong>  Scalar computation of a 3×3 matrix product needs ____ multiplications and ____ additions, one by one.</p>
+    <div class="choice">A) 18; 27</div>
+    <div class="choice">B) 27; 27</div>
+    <div class="choice">C) 9; 9</div>
+    <div class="choice">D) 27; 18</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q80.</strong>  VSUM performs:</p>
+    <div class="choice">A) A reduction: sums vector elements into a scalar</div>
+    <div class="choice">B) A vector load</div>
+    <div class="choice">C) Exponent alignment</div>
+    <div class="choice">D) Elementwise multiplication</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q81.</strong>  Which is an advantage of vector processors?</p>
+    <div class="choice">A) Best for irregular computations</div>
+    <div class="choice">B) Efficient on heavily branched code</div>
+    <div class="choice">C) Reduced instruction overhead — one instruction processes many data items</div>
+    <div class="choice">D) No need for vectorized programs</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q82.</strong>  Besides raw performance, vector processors are efficient because:</p>
+    <div class="choice">A) Memory access is optimized for sequential vector data and control logic is simpler, with less branching</div>
+    <div class="choice">B) They need a branch for every element</div>
+    <div class="choice">C) They avoid memory completely</div>
+    <div class="choice">D) Each element needs its own instruction fetch</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q83.</strong>  Which is a disadvantage of vector processors?</p>
+    <div class="choice">A) Limited to tasks expressible as vector operations; needs vectorized programs</div>
+    <div class="choice">B) Too much instruction overhead</div>
+    <div class="choice">C) High performance on scientific tasks</div>
+    <div class="choice">D) Memory access too efficient</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q84.</strong>  Vector processors are especially suited to:</p>
+    <div class="choice">A) Weather modeling, graphics, AI and scientific data-parallel tasks</div>
+    <div class="choice">B) Interrupt handling</div>
+    <div class="choice">C) Single-threaded branchy code</div>
+    <div class="choice">D) Text editing</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q85.</strong>  In a vector processor architecture, the scalar and vector processors:</p>
+    <div class="choice">A) Share the main memory but have their own registers and pipelines</div>
+    <div class="choice">B) Cannot run in parallel</div>
+    <div class="choice">C) Share registers but not memory</div>
+    <div class="choice">D) Have separate main memories</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q86.</strong>  The IPU (Instruction Processing Unit) does what?</p>
+    <div class="choice">A) Performs vector addition</div>
+    <div class="choice">B) Manages memory banks only</div>
+    <div class="choice">C) Stores vectors</div>
+    <div class="choice">D) Fetches/decodes instructions and routes scalar ones to the scalar processor and vector ones to the vector instruction controller</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q87.</strong>  Scalar registers typically hold:</p>
+    <div class="choice">A) Memory bank addresses only</div>
+    <div class="choice">B) 64-element vectors</div>
+    <div class="choice">C) Only instructions</div>
+    <div class="choice">D) Individual data items, loop counters, indices and constants</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q88.</strong>  The Vector Instruction Controller:</p>
+    <div class="choice">A) Aligns exponents</div>
+    <div class="choice">B) Decodes scalar branches</div>
+    <div class="choice">C) Receives vector instructions from the IPU, controls data flow through vector pipelines, and handles loop control for all elements</div>
+    <div class="choice">D) Writes results to disk</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q89.</strong>  In the scalar section, multiple pipelines (Pipe 1, Pipe 2, …, Pipe m) allow:</p>
+    <div class="choice">A) One instruction to be broadcast to all PEs</div>
+    <div class="choice">B) Overlapping scalar operations, e.g. one instruction adds while another multiplies</div>
+    <div class="choice">C) 64 elements to be added in one cycle by one adder</div>
+    <div class="choice">D) Memory banks to replace registers</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q90.</strong>  A vector register typically holds:</p>
+    <div class="choice">A) One memory address</div>
+    <div class="choice">B) A complete vector, e.g. 64 floating-point numbers</div>
+    <div class="choice">C) One instruction</div>
+    <div class="choice">D) One 64-bit number</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q91.</strong>  In the tray diagram, a 64-element vector register is best described as:<div class="array-box"><div class="array-title">One vector register holding 8 elements (of 64)</div>
+<div class="array-element">v0</div><div class="array-element">v1</div><div class="array-element">v2</div><div class="array-element">v3</div><div class="array-element">v4</div><div class="array-element">v5</div><div class="array-element">v6</div><div class="array-element highlight">v7</div>
+<div style="font-size:9.5pt;color:#64748b;margin-top:6px">… up to v63 in a 64-element register</div></div></p>
+    <div class="choice">A) A memory bank</div>
+    <div class="choice">B) One register holding 64 elements operated on by one vector instruction</div>
+    <div class="choice">C) An instruction queue</div>
+    <div class="choice">D) 64 separate scalar registers with separate instructions</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q92.</strong>  A 512-bit vector ALU adder processes ____ 64-bit numbers in parallel, versus a scalar ALU's ____.</p>
+    <div class="choice">A) 16; 2</div>
+    <div class="choice">B) 64; 8</div>
+    <div class="choice">C) 8; 1</div>
+    <div class="choice">D) 1; 8</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q93.</strong>  The Vector Access Controller is responsible for:</p>
+    <div class="choice">A) Rounding</div>
+    <div class="choice">B) Instruction decode</div>
+    <div class="choice">C) Data transfer between main memory and vector registers, including burst and strided access, concurrently with computation</div>
+    <div class="choice">D) Branch prediction</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q94.</strong>  Correct data-flow order in a vector processor:</p>
+    <div class="choice">A) Pipelines compute → IPU reads → load → store</div>
+    <div class="choice">B) Load → decode → branch → align</div>
+    <div class="choice">C) IPU reads instruction → routed scalar/vector → vector loaded via access controller → pipelines compute → results to registers/memory</div>
+    <div class="choice">D) Store → compute → load → decode</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q95.</strong>  TRUE or FALSE: Vector pipelines are deeply pipelined functional units, each performing the same operation on different data elements.</p>
+    <div class="choice">A) <span class='tf-box'>FALSE</span></div>
+    <div class="choice">B) <span class='tf-box'>TRUE</span></div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q96.</strong>  A single vector instruction on 64 elements behaves inside the hardware like:</p>
+    <div class="choice">A) 64 separate instructions</div>
+    <div class="choice">B) One cycle of 64 parallel adds in classic machines</div>
+    <div class="choice">C) A mini pipeline streaming 64 elements one by one through the arithmetic unit</div>
+    <div class="choice">D) A scalar loop in software</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q97.</strong>  In classic vector processors, each new vector instruction:</p>
+    <div class="choice">A) Runs in one cycle</div>
+    <div class="choice">B) Reuses a permanently filled pipeline</div>
+    <div class="choice">C) Must pay its own startup/fill cost because the hardware is reused per instruction</div>
+    <div class="choice">D) Needs no startup</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q98.</strong>  VADD (64 elements, 5-stage pipe) followed by VMUL (64 elements): each instruction needs ____ cycles to fill, then produces ____ result(s) per cycle.</p>
+    <div class="choice">A) 5; 64</div>
+    <div class="choice">B) 1; 64</div>
+    <div class="choice">C) 64; 5</div>
+    <div class="choice">D) 5; 1</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q99.</strong>  Scalar vs vector pipeline startup:</p>
+    <div class="choice">A) Scalar pays the fill once per program segment; classic vector pays per instruction</div>
+    <div class="choice">B) Scalar pays per element</div>
+    <div class="choice">C) Vector never pays fill</div>
+    <div class="choice">D) Both pay fill per instruction</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q100.</strong>  Time for one classic vector instruction, 64 elements, 5-stage pipeline:</p>
+    <div class="choice">A) 68 cycles</div>
+    <div class="choice">B) 320 cycles</div>
+    <div class="choice">C) 64 cycles</div>
+    <div class="choice">D) 69 cycles</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q101.</strong>  Time for one classic vector instruction, 32 elements, 5-stage pipeline:</p>
+    <div class="choice">A) 160 cycles</div>
+    <div class="choice">B) 36 cycles</div>
+    <div class="choice">C) 37 cycles</div>
+    <div class="choice">D) 32 cycles</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q102.</strong>  A vector load VLOAD brings ____ into a vector register in one instruction, unlike scalar loads of ____.</p>
+    <div class="choice">A) Addresses; values</div>
+    <div class="choice">B) Instructions; data</div>
+    <div class="choice">C) An entire vector (e.g. 64/128 numbers); one element per instruction</div>
+    <div class="choice">D) One element; many</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q103.</strong>  With 8 memory banks each delivering one element per cycle, loading a 64-element vector takes:</p>
+    <div class="choice">A) 8 cycles</div>
+    <div class="choice">B) 1 cycle</div>
+    <div class="choice">C) 16 cycles</div>
+    <div class="choice">D) 64 cycles</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q104.</strong>  With 16 memory banks, loading a 128-element vector takes:</p>
+    <div class="choice">A) 128 cycles</div>
+    <div class="choice">B) 16 cycles</div>
+    <div class="choice">C) 4 cycles</div>
+    <div class="choice">D) 8 cycles</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q105.</strong>  With 8 memory banks, loading a 96-element vector takes:</p>
+    <div class="choice">A) 8 cycles</div>
+    <div class="choice">B) 24 cycles</div>
+    <div class="choice">C) 12 cycles</div>
+    <div class="choice">D) 96 cycles</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q106.</strong>  Load a 128-element vector with 8 memory banks, then run one 5-stage VADD on 128 elements (no overlap). Total cycles =</p>
+    <div class="choice">A) 148 cycles</div>
+    <div class="choice">B) 144 cycles</div>
+    <div class="choice">C) 128 cycles</div>
+    <div class="choice">D) 160 cycles</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q107.</strong>  A memory bank is:</p>
+    <div class="choice">A) A separate mini-memory module with its own address decoder and data bus, working independently</div>
+    <div class="choice">B) A vector register</div>
+    <div class="choice">C) A cache line</div>
+    <div class="choice">D) A single shared port for all memory</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q108.</strong>  In the bank diagram, after cycle 1 with 4 banks, V1 holds:<div class="svg-diagram-box"><div class="diagram-title">Memory Banks Delivering in Parallel</div>
+<svg viewBox="0 0 640 170" xmlns="http://www.w3.org/2000/svg"><rect x="0" y="0" width="640" height="170" fill="#F8FAFC" rx="8"/>
+<g font-family="Arial" font-size="13" text-anchor="middle">
+<rect x="20" y="20" width="130" height="40" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/><text x="85" y="45" fill="#0C4A6E">Bank 0: A[0]</text>
+<rect x="175" y="20" width="130" height="40" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/><text x="240" y="45" fill="#0C4A6E">Bank 1: A[1]</text>
+<rect x="330" y="20" width="130" height="40" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/><text x="395" y="45" fill="#0C4A6E">Bank 2: A[2]</text>
+<rect x="485" y="20" width="130" height="40" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/><text x="550" y="45" fill="#0C4A6E">Bank 3: A[3]</text>
+<rect x="170" y="110" width="300" height="42" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/><text x="320" y="136" fill="#14532D">Vector Register V1[0–3]</text>
+<line x1="85" y1="62" x2="240" y2="108" stroke="#64748B" stroke-width="2"/><line x1="240" y1="62" x2="290" y2="108" stroke="#64748B" stroke-width="2"/>
+<line x1="395" y1="62" x2="350" y2="108" stroke="#64748B" stroke-width="2"/><line x1="550" y1="62" x2="400" y2="108" stroke="#64748B" stroke-width="2"/></g></svg>
+<div class="diagram-caption">Four banks each deliver one element in the same cycle</div></div></p>
+    <div class="choice">A) All 64 elements</div>
+    <div class="choice">B) A[0–3] (10, 20, 30, 40)</div>
+    <div class="choice">C) A[0] only</div>
+    <div class="choice">D) A[4–7]</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q109.</strong>  Strided access means fetching:</p>
+    <div class="choice">A) Every nth element, e.g. a matrix column</div>
+    <div class="choice">B) Random instructions</div>
+    <div class="choice">C) Consecutive elements only</div>
+    <div class="choice">D) The same element repeatedly</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q110.</strong>  For a dense vector A[0], A[1], A[2], …, the fastest memory access pattern is:</p>
+    <div class="choice">A) Strided access</div>
+    <div class="choice">B) Consecutive/burst access</div>
+    <div class="choice">C) Random access</div>
+    <div class="choice">D) Accessing only A[0] repeatedly</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q111.</strong>  Overlapping vector load with computation achieves:</p>
+    <div class="choice">A) No need for registers</div>
+    <div class="choice">B) Exact rounding</div>
+    <div class="choice">C) Higher clock speed</div>
+    <div class="choice">D) Memory latency is hidden because loading and arithmetic happen in parallel</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q112.</strong>  Loading two 3×3 matrices scalar-style needs ____ loads; vector row/column loads need ____ vector loads (modern, parallel).</p>
+    <div class="choice">A) 18; 18</div>
+    <div class="choice">B) 9; 9</div>
+    <div class="choice">C) 6; 2</div>
+    <div class="choice">D) 18; 2</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q113.</strong>  TRUE or FALSE: A classic vector processor can add 64 elements in one cycle because it has 64 adder circuits.</p>
+    <div class="choice">A) <span class='tf-box'>TRUE</span></div>
+    <div class="choice">B) <span class='tf-box'>FALSE</span></div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q114.</strong>  In a classic vector processor, a 64-element VADD needs about ____ cycles for the adds themselves (after decode).</p>
+    <div class="choice">A) 64</div>
+    <div class="choice">B) 1</div>
+    <div class="choice">C) 512</div>
+    <div class="choice">D) 5</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q115.</strong>  A classic vector processor decodes VADD in 1 cycle. For 64 elements, the adds themselves still need about:</p>
+    <div class="choice">A) 1 cycle, because decode is the whole execution</div>
+    <div class="choice">B) 64 cycles, streaming elements through the adder pipeline</div>
+    <div class="choice">C) 5 cycles total</div>
+    <div class="choice">D) 512 cycles</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q116.</strong>  A 256-bit vector load moves how many 32-bit words per cycle?</p>
+    <div class="choice">A) 4 words</div>
+    <div class="choice">B) 8 words</div>
+    <div class="choice">C) 16 words</div>
+    <div class="choice">D) 32 words</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q117.</strong>  Why do multiple memory banks help a classic vector processor sustain its load bandwidth?</p>
+    <div class="choice">A) They remove the need for vector registers</div>
+    <div class="choice">B) Each bank can deliver a word in parallel, so consecutive elements do not all wait on one memory port</div>
+    <div class="choice">C) They make every vector instruction finish in one cycle</div>
+    <div class="choice">D) They replace the arithmetic pipeline</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q118.</strong>  Intel AVX-512 loads per cycle:</p>
+    <div class="choice">A) 64 bytes = 16 × 32-bit words</div>
+    <div class="choice">B) 32 bytes = 8 × 32-bit words</div>
+    <div class="choice">C) 16 bytes = 4 words</div>
+    <div class="choice">D) 256 bytes = 64 words</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q119.</strong>  Intel AVX2 (256-bit) moves ____ bytes and ____ 32-bit words per load cycle.</p>
+    <div class="choice">A) 64; 16</div>
+    <div class="choice">B) 128; 32</div>
+    <div class="choice">C) 32; 8</div>
+    <div class="choice">D) 16; 4</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q120.</strong>  Arm SVE vector width ranges up to ____, i.e. up to ____ 32-bit words per cycle.</p>
+    <div class="choice">A) 512 bit; 16</div>
+    <div class="choice">B) 256 bit; 8</div>
+    <div class="choice">C) 2048 bit; 64</div>
+    <div class="choice">D) 1024 bit; 32</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q121.</strong>  Modern SIMD CPUs (AVX-512, SVE) typically load:</p>
+    <div class="choice">A) No words, only instructions</div>
+    <div class="choice">B) 1 word/cycle</div>
+    <div class="choice">C) Exactly 2 words/cycle</div>
+    <div class="choice">D) 8–64 words/cycle</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q122.</strong>  TRUE or FALSE: Even modern processors that load/store 64 elements in one cycle still cannot add 64 elements in one cycle without multiple adders (an array of processors).</p>
+    <div class="choice">A) <span class='tf-box'>TRUE</span></div>
+    <div class="choice">B) <span class='tf-box'>FALSE</span></div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q123.</strong>  A 512-bit vector store writes how many bytes and 32-bit words in one instruction?</p>
+    <div class="choice">A) 32 bytes; 8 words</div>
+    <div class="choice">B) 64 bytes; 16 words</div>
+    <div class="choice">C) 128 bytes; 32 words</div>
+    <div class="choice">D) 512 bytes; 128 words</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q124.</strong>  Array processors are also called ____ and represent ____ parallelism.</p>
+    <div class="choice">A) MIMD; pipelined</div>
+    <div class="choice">B) SISD; temporal</div>
+    <div class="choice">C) Multiprocessors; shared-memory</div>
+    <div class="choice">D) SIMD / processor arrays; true spatial parallelism</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q125.</strong>  Each Processing Element (PE) in an array processor has:</p>
+    <div class="choice">A) A vector register file only</div>
+    <div class="choice">B) Its own ALU, registers and local memory, controlled centrally (no fetch/decode)</div>
+    <div class="choice">C) A full operating system</div>
+    <div class="choice">D) Its own instruction fetch/decode</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q126.</strong>  The control unit of an array processor:</p>
+    <div class="choice">A) Runs a different program per PE</div>
+    <div class="choice">B) Broadcasts a single instruction stream to all PEs simultaneously and manages branching</div>
+    <div class="choice">C) Is replicated in every PE</div>
+    <div class="choice">D) Only handles I/O</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q127.</strong>  PEs communicate with each other through:</p>
+    <div class="choice">A) The IPU</div>
+    <div class="choice">B) An interconnection network (mesh, hypercube, ring topologies)</div>
+    <div class="choice">C) The vector access controller</div>
+    <div class="choice">D) Memory banks only</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q128.</strong>  Array processor memory is typically:</p>
+    <div class="choice">A) Only cache</div>
+    <div class="choice">B) One shared bank</div>
+    <div class="choice">C) Distributed — each PE has its own local memory (shared is less common)</div>
+    <div class="choice">D) Virtual only</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q129.</strong>  Vector vs array processor — control unit and memory system:</p>
+    <div class="choice">A) Both broadcast to PEs with distributed memory</div>
+    <div class="choice">B) Vector: one central control feeds vector units from a high-bandwidth memory; Array: one control broadcasts to all PEs, each with local distributed memory</div>
+    <div class="choice">C) Vector: distributed PE memory; Array: vector registers only</div>
+    <div class="choice">D) Neither has a control unit</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q130.</strong>  Vector vs array processor — parallelism method:</p>
+    <div class="choice">A) Both use many PEs</div>
+    <div class="choice">B) Both use one pipeline</div>
+    <div class="choice">C) Vector: many PEs; Array: deep pipeline</div>
+    <div class="choice">D) Vector: few deeply pipelined units, elements fed one after another; Array: many PEs each processing an element simultaneously</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q131.</strong>  Vector vs array — flexibility with branches:</p>
+    <div class="choice">A) Array is more flexible</div>
+    <div class="choice">B) Neither supports branches</div>
+    <div class="choice">C) Both degrade equally</div>
+    <div class="choice">D) Vector handles scalar/vector/mixed code and varying lengths; array (true SIMD) degrades severely when data needs different operations (if branches)</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q132.</strong>  A program is mostly elementwise operations on long arrays, but another has data-dependent branches per element. The best pairing is:</p>
+    <div class="choice">A) Array processor for both</div>
+    <div class="choice">B) Vector processor for the long elementwise arrays; scalar/vector handling is safer for the branchy code</div>
+    <div class="choice">C) Scalar processor for the long arrays; array processor for the branches</div>
+    <div class="choice">D) Fixed-point unit for both</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q133.</strong>  Programming model difference:</p>
+    <div class="choice">A) Both need assembly</div>
+    <div class="choice">B) Neither needs a compiler</div>
+    <div class="choice">C) Vector appears as a sequential CPU with extensions (compiler auto-vectorizes loops); array needs explicitly parallel models like CUDA</div>
+    <div class="choice">D) Vector needs explicit CUDA-like code; array auto-vectorizes</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q134.</strong>  Instruction overhead comparison:</p>
+    <div class="choice">A) Array: zero; Vector: high</div>
+    <div class="choice">B) Vector: one instruction per element</div>
+    <div class="choice">C) Both very high</div>
+    <div class="choice">D) Vector: very low (one instruction per whole vector); Array: low, but data distribution/alignment can add overhead</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q135.</strong>  Scenario: C[i] = A[i] + B[i] for 128 elements; per element 2 loads + 1 add + 1 store = 4 instructions; pipeline depth k = 5; vector register length = 64. Total scalar instructions =</p>
+    <div class="choice">A) 256</div>
+    <div class="choice">B) 1024</div>
+    <div class="choice">C) 512</div>
+    <div class="choice">D) 128</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q136.</strong>  Scenario: C[i] = A[i] + B[i] for 128 elements; per element 2 loads + 1 add + 1 store = 4 instructions; pipeline depth k = 5; vector register length = 64. Scalar processor WITHOUT pipeline (each instruction takes all 5 stages) needs:</p>
+    <div class="choice">A) 640 cycles</div>
+    <div class="choice">B) 512 cycles</div>
+    <div class="choice">C) 516 cycles</div>
+    <div class="choice">D) 2560 cycles</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q137.</strong>  Scenario: C[i] = A[i] + B[i] for 128 elements; per element 2 loads + 1 add + 1 store = 4 instructions; pipeline depth k = 5; vector register length = 64. Scalar processor WITH pipeline needs:</p>
+    <div class="choice">A) 516 cycles</div>
+    <div class="choice">B) 517 cycles</div>
+    <div class="choice">C) 512 cycles</div>
+    <div class="choice">D) 2560 cycles</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q138.</strong>  Scenario: C[i] = A[i] + B[i] for 128 elements; per element 2 loads + 1 add + 1 store = 4 instructions; pipeline depth k = 5; vector register length = 64. Classic vector processor (no chaining): chunks and vector instructions are:</p>
+    <div class="choice">A) 2 chunks, 8 instructions</div>
+    <div class="choice">B) 4 chunks, 16 instructions</div>
+    <div class="choice">C) 2 chunks, 4 instructions</div>
+    <div class="choice">D) 1 chunk, 4 instructions</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q139.</strong>  Scenario: C[i] = A[i] + B[i] for 128 elements; per element 2 loads + 1 add + 1 store = 4 instructions; pipeline depth k = 5; vector register length = 64. Classic vector processor (no chaining) total cycles:</p>
+    <div class="choice">A) 68</div>
+    <div class="choice">B) 544</div>
+    <div class="choice">C) 516</div>
+    <div class="choice">D) 256</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q140.</strong>  Scenario: C[i] = A[i] + B[i] for 128 elements; per element 2 loads + 1 add + 1 store = 4 instructions; pipeline depth k = 5; vector register length = 64. Ideal SIMD vector processor (whole 64-element vector per cycle) total cycles:</p>
+    <div class="choice">A) 64</div>
+    <div class="choice">B) 8</div>
+    <div class="choice">C) 544</div>
+    <div class="choice">D) 4</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q141.</strong>  Scenario: C[i] = A[i] + B[i] for 128 elements; per element 2 loads + 1 add + 1 store = 4 instructions; pipeline depth k = 5; vector register length = 64. Array processor with 128 PEs (one per element) total cycles:</p>
+    <div class="choice">A) 4</div>
+    <div class="choice">B) 8</div>
+    <div class="choice">C) 512</div>
+    <div class="choice">D) 128</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q142.</strong>  Same scenario but 64 elements (vector length 64, k=5): scalar pipelined cycles =</p>
+    <div class="choice">A) 516</div>
+    <div class="choice">B) 260</div>
+    <div class="choice">C) 1280</div>
+    <div class="choice">D) 256</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q143.</strong>  Same scenario, 64 elements: classic vector (no chaining) total =</p>
+    <div class="choice">A) 68 cycles</div>
+    <div class="choice">B) 544 cycles</div>
+    <div class="choice">C) 260 cycles</div>
+    <div class="choice">D) 272 cycles</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q144.</strong>  Same scenario, 256 elements: scalar instructions and unpipelined cycles are:</p>
+    <div class="choice">A) 256; 1280</div>
+    <div class="choice">B) 1024; 1028</div>
+    <div class="choice">C) 1024; 5120</div>
+    <div class="choice">D) 512; 2560</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q145.</strong>  Same scenario, 256 elements: scalar pipelined cycles =</p>
+    <div class="choice">A) 1088</div>
+    <div class="choice">B) 1024</div>
+    <div class="choice">C) 5120</div>
+    <div class="choice">D) 1028</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q146.</strong>  Same scenario, 256 elements, vector length 64: classic vector total (no chaining) =</p>
+    <div class="choice">A) 544</div>
+    <div class="choice">B) 272</div>
+    <div class="choice">C) 1088</div>
+    <div class="choice">D) 1028</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q147.</strong>  Same scenario, 256 elements: ideal SIMD (64-wide) total = ____; array with 256 PEs = ____.</p>
+    <div class="choice">A) 4; 16</div>
+    <div class="choice">B) 16; 4</div>
+    <div class="choice">C) 32; 4</div>
+    <div class="choice">D) 8; 8</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q148.</strong>  Same scenario, 128 elements, but vector length 32: classic vector total (no chaining) =</p>
+    <div class="choice">A) 288</div>
+    <div class="choice">B) 576</div>
+    <div class="choice">C) 144</div>
+    <div class="choice">D) 544</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q149.</strong>  Array processor with 128 PEs processing 256 elements (same 4 ops/element) needs:</p>
+    <div class="choice">A) 8 cycles</div>
+    <div class="choice">B) 256 cycles</div>
+    <div class="choice">C) 4 cycles</div>
+    <div class="choice">D) 128 cycles</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q150.</strong>  An array processor has 64 PEs. The job is 192 elements, 4 operations per element, one element per PE at a time. Total cycles =</p>
+    <div class="choice">A) 4 cycles</div>
+    <div class="choice">B) 12 cycles</div>
+    <div class="choice">C) 192 cycles</div>
+    <div class="choice">D) 768 cycles</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q151.</strong>  Speedup of ideal SIMD (8 cycles) over scalar unpipelined (2560 cycles) in the 128-element scenario is:</p>
+    <div class="choice">A) 640×</div>
+    <div class="choice">B) 32×</div>
+    <div class="choice">C) 320×</div>
+    <div class="choice">D) 8×</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q152.</strong>  Why is the classic vector processor (544 cycles) slightly slower than scalar pipelined (516) in this scenario?</p>
+    <div class="choice">A) The add is slower</div>
+    <div class="choice">B) Vector registers are too small</div>
+    <div class="choice">C) Memory banks are missing</div>
+    <div class="choice">D) Each of the 8 vector instructions pays its own 5-cycle pipeline fill with no chaining/overlap, while scalar pays fill once</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q153.</strong>  Chaining/overlap between dependent vector operations would help the classic vector processor by:</p>
+    <div class="choice">A) Letting the next operation start on early elements before the previous instruction fully drains, hiding refill cost</div>
+    <div class="choice">B) Increasing vector length</div>
+    <div class="choice">C) Removing memory banks</div>
+    <div class="choice">D) Removing decode</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q154.</strong>  TRUE or FALSE: In the 128-element scenario, the array processor is fastest because all 128 elements are processed simultaneously by separate PEs (spatial parallelism).</p>
+    <div class="choice">A) <span class='tf-box'>TRUE</span></div>
+    <div class="choice">B) <span class='tf-box'>FALSE</span></div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q155.</strong>  A workload is a long loop adding two large arrays elementwise, no branches. Best fit:</p>
+    <div class="choice">A) Scalar processor</div>
+    <div class="choice">B) Vector processor (one VADD streams all elements)</div>
+    <div class="choice">C) Fixed-point unit</div>
+    <div class="choice">D) Branch predictor</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q156.</strong>  A workload has data-dependent if/else per element with different operations. Expected behavior:</p>
+    <div class="choice">A) Vector length increases</div>
+    <div class="choice">B) Array processor excels</div>
+    <div class="choice">C) Array (true SIMD) performance degrades severely; vector/scalar mixed code is more flexible</div>
+    <div class="choice">D) Rounding fixes it</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q157.</strong>  Which pairing is correct?</p>
+    <div class="choice">A) PE — instruction fetch unit</div>
+    <div class="choice">B) Memory banks — parallel element delivery</div>
+    <div class="choice">C) GRS bits — rounding mode</div>
+    <div class="choice">D) Coprocessor 1 — integer pipeline</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q158.</strong>  An FP addition result mantissa is 0.0110 × 2<sup>10</sup> before normalization. Normalized form:</p>
+    <div class="choice">A) 0.110 × 2<sup>9</sup></div>
+    <div class="choice">B) 1.10 × 2<sup>12</sup></div>
+    <div class="choice">C) 1.0110 × 2<sup>10</sup></div>
+    <div class="choice">D) 1.10 × 2<sup>8</sup></div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q159.</strong>  Mantissa 1.1111 with GRS = 100, round-to-nearest-even (keep 4 fraction bits):</p>
+    <div class="choice">A) 1.0000, exponent unchanged</div>
+    <div class="choice">B) 1.1111</div>
+    <div class="choice">C) 10.0000 → renormalize to 1.0000 with exponent +1</div>
+    <div class="choice">D) 1.1110</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q160.</strong>  A vector instruction streams 128 elements through a 6-stage pipeline. Cycles =</p>
+    <div class="choice">A) 134</div>
+    <div class="choice">B) 128</div>
+    <div class="choice">C) 768</div>
+    <div class="choice">D) 133</div>
+  </div>
+
+  <div class="question-box">
+    <p><strong>Q161.</strong>  With 4 memory banks, loading a 64-element vector takes ____ cycles; with 8 banks, ____ cycles.</p>
+    <div class="choice">A) 16; 8</div>
+    <div class="choice">B) 4; 8</div>
+    <div class="choice">C) 64; 32</div>
+    <div class="choice">D) 8; 16</div>
+  </div>
+
+  
+  <div class="section-divider">Answer Key — Lecture 5: Arithmetic Pipelining, Vector and Array Processors</div>
+
+  <div class="answer-section">
+    <p><strong>Q1</strong> | C</p>
+    <div class="answer-correct">Slide 2 (Introduction): arithmetic pipelining divides computation into a sequence of smaller, independent stages; multiple operations are processed simultaneously in different stages. It does not make one operation single-cycle, nor remove FP hardware.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q2</strong> | C</p>
+    <div class="answer-correct">Slide 3: it is a type of instruction pipeline specifically designed to perform arithmetic operations broken into sequential stages, overlapped like an assembly line.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q3</strong> | D</p>
+    <div class="answer-correct">Slide 2 lists high-performance processors, scientific computing and DSP, where large volumes of numerical calculations are executed efficiently.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q4</strong> | D</p>
+    <div class="answer-correct">Slides 4–5: each stage passes intermediate results on; earlier stages start the next operation, so Stage 1 starts operation 2 while Stage 2 works on operation 1.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q5</strong> | C</p>
+    <div class="answer-correct">Slide 4 (How It Works): after the pipeline is full, a new result can be produced every clock cycle.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q6</strong> | C</p>
+    <div class="answer-correct">Slide 5: align exponents, add/subtract mantissas, normalize, round, store. Any other order breaks the algorithm (you cannot add before aligning).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q7</strong> | B</p>
+    <div class="answer-correct">Slide 9: add.s is floating-point single-precision addition, executed inside the FPU pipeline.</div>
+    <div class="answer-wrong">Why A is wrong: .s means single-precision float, not integer | Why C is wrong: it is an add, not a load | Why D is wrong: it operates on scalar FP registers</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q8</strong> | C</p>
+    <div class="answer-correct">Slide 9 example: Cycle 1 first aligns; Cycle 2 first mantissa-adds while second aligns; Cycle 3 first normalizes while second mantissa-adds.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q9</strong> | D</p>
+    <div class="answer-correct">Slides 8–9: latency per operation remains multiple cycles; overlapping stages gives one result per cycle after filling.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q10</strong> | D</p>
+    <div class="answer-correct">Slide 6: for simple integer arithmetic the whole operation fits in EX, so the 5-stage pipeline remains unchanged.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q11</strong> | A</p>
+    <div class="answer-correct">Slides 7–8: MIPS uses Coprocessor 1 (the FPU); its internal steps are pipelined inside the EX stage as a sub-pipeline.</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q12</strong> | A</p>
+    <div class="answer-correct">Slide 6: IF (fetch), ID (decode/register fetch), EX (execute), MEM (memory access), WB (write back).</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q13</strong> | B</p>
+    <div class="answer-correct">Slide 7 states exactly this: inside EX, the arithmetic hardware is a sub-pipeline; while one addition normalizes, another aligns exponents.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q14</strong> | D</p>
+    <div class="answer-correct">Slides 3 and 7: FP add/multiply/divide involve alignment, mantissa operation, normalization and rounding, hence multiple cycles pipelined in the FPU.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q15</strong> | A</p>
+    <div class="answer-correct">Slide 9 timing: first result after 4 cycles, then one per cycle: total = k + (n−1) = 4 + 9 = 13 cycles. 40 would be the non-pipelined time; 10 ignores fill.</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q16</strong> | C</p>
+    <div class="answer-correct">Total = k + (n−1) = 5 + 19 = 24 cycles (slides 4, 9). 100 is sequential; 25 double-counts the fill.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q17</strong> | B</p>
+    <div class="answer-correct">Non-pipelined = 400 cycles; pipelined = 4 + 99 = 103; speedup = 400/103 ≈ 3.88, approaching the stage count 4 as n grows (slides 4, 9).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q18</strong> | A</p>
+    <div class="answer-correct">Slides 5 and 17: after the mantissa operation the result is normalized (1.xxxx form), then rounded and stored.</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q19</strong> | C</p>
+    <div class="answer-correct">Slide 9: operations advance one stage per cycle, so operation 2 trails operation 1 by one stage — Mantissa Op.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q20</strong> | C</p>
+    <div class="answer-correct">Slide 11: for very small or very large numbers fixed point will not do; accuracy is lost, so the binary point is assumed floating.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q21</strong> | D</p>
+    <div class="answer-correct">Slide 11: 12.34×10^7 = 0.1234×10^9, where 0.1234 is the fixed-point mantissa and the exponent gives the true point position.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q22</strong> | C</p>
+    <div class="answer-correct">Slide 14: the leading 1 is implicit/hidden; only f is stored in the mantissa field, saving 1 bit and increasing precision.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q23</strong> | C</p>
+    <div class="answer-correct">Slide 14: not storing the leading 1 saves 1 bit of storage, increasing precision.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q24</strong> | B</p>
+    <div class="answer-correct">Slides 18–19: single precision keeps 23 mantissa bits (plus the hidden leading 1, giving 24 bits of precision).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q25</strong> | B</p>
+    <div class="answer-correct">Slide 15: equal exponents line up the binary points, just like aligning decimal points in base-10 addition.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q26</strong> | B</p>
+    <div class="answer-correct">Slide 15: shift the smaller exponent's mantissa right by the difference; both exponents become the larger one.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q27</strong> | D</p>
+    <div class="answer-correct">Slide 15: difference = 5−3 = 2; shift B right by 2: 1.110 → 0.0111, exponent becomes 5.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q28</strong> | C</p>
+    <div class="answer-correct">Difference = 6−4 = 2; shift 1.010 right twice: 0.1010 then 0.01010, exponent 6 (slide 15 method). Shifting once gives 0.1010 — off by one.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q29</strong> | A</p>
+    <div class="answer-correct">Slide 16: 1.010 + 0.0111 = 1.1011, so the result is 1.1011 × 2^5 (= 54 decimal: 40 + 14).</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q30</strong> | D</p>
+    <div class="answer-correct">Align B: difference 2, 1.010 → 0.0101 ×2^4. Sum: 1.100 + 0.0101 = 1.1101 ×2^4 = 29 (24 + 5). Exponent stays at the larger, 4.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q31</strong> | C</p>
+    <div class="answer-correct">Slides 15–17: align: 1.010×2² = 0.01010×2⁴. Add mantissas: 1.11000 + 0.01010 = 10.00010. Normalize (shift right 1, exponent +1): 1.00001×2⁵.</div>
+    <div class="answer-wrong">Why A is wrong: alignment shift was missed | Why B is wrong: correct sum but not normalized | Why D is wrong: exponents were not aligned</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q32</strong> | B</p>
+    <div class="answer-correct">Slide 17: normalized form has exactly one non-zero digit (1) before the binary point: 1.xxxxx × 2^n.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q33</strong> | D</p>
+    <div class="answer-correct">Slide 17 example: mantissa too large → shift right by 1, exponent +1: 1.01010 × 2^9.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q34</strong> | B</p>
+    <div class="answer-correct">Slide 17: too small → shift left until leading bit is 1 (3 shifts), exponent decreases by 3: 1.01 × 2^4.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q35</strong> | A</p>
+    <div class="answer-correct">Shift right by 1 (11.011 → 1.1011) and increase exponent by 1 → 1.1011 × 2^6 (slide 17).</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q36</strong> | B</p>
+    <div class="answer-correct">Slide 17: too small → shift LEFT and DECREASE the exponent until the leading bit is 1. The statement reverses both directions.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q37</strong> | B</p>
+    <div class="answer-correct">Slide 18: the mantissa stores limited bits (23 in single precision); extra bits are rounded to fit, minimizing error per the rounding mode.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q38</strong> | A</p>
+    <div class="answer-correct">Slide 18 lists: round to nearest (even) — default; toward zero (truncate); toward +∞ (ceiling); toward −∞ (floor).</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q39</strong> | B</p>
+    <div class="answer-correct">Slide 18: toward +∞ = ceiling; toward −∞ = floor.</div>
+    <div class="answer-wrong">Why A is wrong: reversed | Why C is wrong: those are other modes | Why D is wrong: GRS bits are not modes</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q40</strong> | A</p>
+    <div class="answer-correct">Slide 18: round to nearest (even) is the default IEEE mode.</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q41</strong> | C</p>
+    <div class="answer-correct">Slide 19: GRS bits are not a rounding mode; they provide information about discarded bits while the mode determines the final result.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q42</strong> | C</p>
+    <div class="answer-correct">Slides 21, 32: G = 1st bit beyond stored mantissa, R = next bit, S = OR of all remaining bits.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q43</strong> | A</p>
+    <div class="answer-correct">Slide 22: G and R locate the value relative to halfway; S detects any remaining nonzero bits — enough for nearest-even and directed rounding.</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q44</strong> | B</p>
+    <div class="answer-correct">Slide 23 table: GRS=100 is exactly halfway; choose the result whose LSB is even (0).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q45</strong> | D</p>
+    <div class="answer-correct">Slide 23: GRS &lt; 100 is less than halfway → round down. 011 &lt; 100, so truncate.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q46</strong> | A</p>
+    <div class="answer-correct">Slide 23: GRS &gt; 100 is more than halfway → round up. 111 is the largest case.</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q47</strong> | D</p>
+    <div class="answer-correct">Slides 24–25: halfway case, LSB = 0 (even) → keep same: 1.0110. Rounding up would make the LSB odd.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q48</strong> | B</p>
+    <div class="answer-correct">Slides 24–25: halfway, LSB = 1 (odd) → round up: 1.0101 + 0.0001 = 1.0110, LSB becomes even.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q49</strong> | C</p>
+    <div class="answer-correct">Slide 25 table: GRS=111 is more than halfway → round up: 1.0110 + 0.0001 = 1.0111.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q50</strong> | D</p>
+    <div class="answer-correct">Slide 25 table: 1.0110 011 is less than halfway → round down (keep) 1.0110.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q51</strong> | B</p>
+    <div class="answer-correct">Slide 20: even/odd is simply the LSB value — 1010 = 10 even (LSB 0), 1011 = 11 odd (LSB 1).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q52</strong> | A</p>
+    <div class="answer-correct">Slide 26: round down = largest representable ≤ true value; for positives that is truncation.</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q53</strong> | A</p>
+    <div class="answer-correct">Slide 27: for negative numbers round-down goes more negative — increment mantissa: 1.0001 → 1.0010, value −36. Truncating would give −34, which is toward +∞.</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q54</strong> | C</p>
+    <div class="answer-correct">Slides 28–29: positive with any GRS bit set → increment: 1.0010 ×2^5 = +36, the smallest representable ≥ true value.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q55</strong> | B</p>
+    <div class="answer-correct">Slides 27 and 29: toward +∞ truncates a negative number → −1.0001×2⁵ = −34. Toward −∞ increments magnitude → −1.0010×2⁵ = −36.</div>
+    <div class="answer-wrong">Why A is wrong: the two directions are swapped | Why C is wrong: −32 drops a kept bit | Why D is wrong: directed modes differ for negatives</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q56</strong> | C</p>
+    <div class="answer-correct">Slide 28: for negatives, truncation moves toward +∞ (less negative), e.g. −1.0001111 → −1.0001 = −34 (slide 29).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q57</strong> | B</p>
+    <div class="answer-correct">Slides 18 and 30: toward zero truncates the magnitude for both signs, so a negative value becomes less negative.</div>
+    <div class="answer-wrong">Why A is wrong: that is rounding toward −∞ | Why C is wrong: that is nearest-even | Why D is wrong: incrementing magnitude is directed rounding away from zero</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q58</strong> | B</p>
+    <div class="answer-correct">Slide 30 summary states this explicitly: round down differs from truncate for negative numbers (it increments the magnitude).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q59</strong> | B</p>
+    <div class="answer-correct">Slide 30: 1.01100 → 1.10 (halfway, LSB of 1.01 is odd, so round up to even LSB). 1.00100 → 1.00 by contrast.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q60</strong> | C</p>
+    <div class="answer-correct">Slide 30: truncate removes digits beyond those supported (1.00); round up goes to the next value (1.01).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q61</strong> | B</p>
+    <div class="answer-correct">Slides 31–32: G = first extra bit (1), R = second (0), S = OR of remaining 1101 = 1, so GRS = 101 — more than halfway.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q62</strong> | C</p>
+    <div class="answer-correct">Slide 33 table: G=1, R=0, S=OR(0001)=1 → GRS=101.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q63</strong> | C</p>
+    <div class="answer-correct">Slide 33 table: G=0, R=1, S=OR(1000)=1 → GRS=011 (less than halfway).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q64</strong> | D</p>
+    <div class="answer-correct">Slide 33: GRS=110 &gt; 100, more than halfway → round up (slide 23 rule).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q65</strong> | B</p>
+    <div class="answer-correct">Slides 23, 33: GRS=000 means nothing was discarded; the value is exactly representable.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q66</strong> | A</p>
+    <div class="answer-correct">Slide 29 table: positive and (G∨R∨S)=1 → add 1 to mantissa, even if only the sticky bit is set.</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q67</strong> | A</p>
+    <div class="answer-correct">Slide 29: positive with (G∨R∨S)=0 → keep mantissa; nothing was discarded.</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q68</strong> | B</p>
+    <div class="answer-correct">Slides 23–25 and 33: extra bits 100001 give GRS=101, more than halfway, so round up: 1.1111 + 0.0001 = 10.0000, renormalized to 1.0000 with exponent +1.</div>
+    <div class="answer-wrong">Why A is wrong: GRS=101 is more than halfway, not keep | Why C is wrong: that rounds down | Why D is wrong: 10.xxxx is not normalized</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q69</strong> | D</p>
+    <div class="answer-correct">Slide 34: same operation on many elements simultaneously — vector processing / SIMD, using deep pipelining.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q70</strong> | D</p>
+    <div class="answer-correct">Slides 35, 37: scalar does A1+B1 … A4+B4 one by one (4 adds); vector does C = A + B in one instruction, e.g. C=[3,7,11,15].</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q71</strong> | B</p>
+    <div class="answer-correct">Slide 36 instruction set: VADD V1,V2,V3 → V1 = V2 + V3 (vector addition). VSUB/VMUL/VDIV are analogous.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q72</strong> | C</p>
+    <div class="answer-correct">Slide 36: VLOAD V1, MEM loads a vector; VSTORE MEM, V1 stores it back.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q73</strong> | C</p>
+    <div class="answer-correct">Slide 36: VSTORE MEM, V1 stores the vector to memory.</div>
+    <div class="answer-wrong">Why A is wrong: VLOAD loads from memory | Why B is wrong: VSUM reduces to a scalar | Why D is wrong: VMUL multiplies elementwise</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q74</strong> | B</p>
+    <div class="answer-correct">Slide 36 instruction set: VSUB and VDIV apply subtraction/division elementwise, destination first.</div>
+    <div class="answer-wrong">Why A is wrong: operand order is reversed | Why C is wrong: they are vector instructions | Why D is wrong: reduction is VSUM</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q75</strong> | D</p>
+    <div class="answer-correct">Slide 37: pairwise sums 2+1, 4+3, 6+5, 8+7 = [3,7,11,15]. [2,12,30,56] would be VMUL.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q76</strong> | C</p>
+    <div class="answer-correct">Slides 38–40: C11 = 1×9 + 2×6 + 3×3 = 9+12+9 = 30, via VMUL → [9,12,9] then VSUM reduction.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q77</strong> | D</p>
+    <div class="answer-correct">Slide 41 table: Row2·Col3 = 4×7 + 5×4 + 6×1 = 28+20+6 = 54.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q78</strong> | C</p>
+    <div class="answer-correct">Slide 41: C = [[30,24,18],[84,69,54],[138,114,90]]; e.g. C31 = 7×9+8×6+9×3 = 138.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q79</strong> | D</p>
+    <div class="answer-correct">Slide 40: 9 dot products × 3 multiplications = 27 multiplications and 18 additions scalar; vector treats rows/columns as vectors.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q80</strong> | A</p>
+    <div class="answer-correct">Slide 40: VSUM V1 → scalar = 9+12+9 = 30 (reduction of the VMUL result).</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q81</strong> | C</p>
+    <div class="answer-correct">Slide 43 advantages: high data-parallel performance, reduced instruction overhead, efficient sequential memory access, simpler control. Branchy/irregular code is a disadvantage.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q82</strong> | A</p>
+    <div class="answer-correct">Slide 43 advantages: efficient sequential memory access and simpler control logic than multiple scalar processors.</div>
+    <div class="answer-wrong">Why B is wrong: branching is a weakness | Why C is wrong: vectors are loaded from memory | Why D is wrong: one instruction covers many elements</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q83</strong> | A</p>
+    <div class="answer-correct">Slide 43 disadvantages: limited to vector-expressible tasks, inefficient for heavily branched computations, requires vectorized software.</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q84</strong> | A</p>
+    <div class="answer-correct">Slide 43: high performance for data-parallel tasks such as scientific computing, graphics, AI, weather modeling.</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q85</strong> | A</p>
+    <div class="answer-correct">Slide 46: both share main memory, each with its own registers and pipelines; scalar handles single-data, vector handles multi-data instructions.</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q86</strong> | D</p>
+    <div class="answer-correct">Slide 47: the IPU is the main control unit; it decodes and decides scalar vs vector, coordinating parallel execution.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q87</strong> | D</p>
+    <div class="answer-correct">Slide 48: scalar registers hold single data items, used for scalar ops and loop control (counters, indices, constants).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q88</strong> | C</p>
+    <div class="answer-correct">Slide 49: it manages fetching each element pair, performing the operation and storing results for e.g. VADD.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q89</strong> | B</p>
+    <div class="answer-correct">Slide 48: each scalar pipeline performs an arithmetic/logic operation, so operations overlap and speed increases.</div>
+    <div class="answer-wrong">Why A is wrong: broadcast is the array-processor control unit | Why C is wrong: one adder cannot add 64 elements at once | Why D is wrong: banks are memory, not registers</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q90</strong> | B</p>
+    <div class="answer-correct">Slide 50: each vector register holds a complete vector (example: 64 FP numbers), acting as fast local storage between memory and computation.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q91</strong> | B</p>
+    <div class="answer-correct">Slide 50: one register holds the whole vector; a single VADD streams its 64 elements through the pipeline (slide 55).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q92</strong> | C</p>
+    <div class="answer-correct">Slide 51: scalar ALU = 64-bit adder, one number; vector ALU = 512-bit adder, eight 64-bit numbers in parallel (512/64 = 8).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q93</strong> | C</p>
+    <div class="answer-correct">Slide 52: it fetches vectors efficiently (bursts), handles strided access (every nth element), and works concurrently with computation.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q94</strong> | C</p>
+    <div class="answer-correct">Slide 53 data-flow summary gives exactly this sequence.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q95</strong> | B</p>
+    <div class="answer-correct">Slide 50: each vector pipeline is a functional unit (add, multiply, …) deeply pipelined for continuous element flow.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q96</strong> | C</p>
+    <div class="answer-correct">Slide 55: the instruction streams elements through its functional-unit pipeline; it must fill the pipeline before producing results.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q97</strong> | C</p>
+    <div class="answer-correct">Slide 55: each instruction fills its own pipeline, then it empties; the next instruction (e.g. VMUL after VADD) refills — 5 cycles to fill a 5-stage pipe.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q98</strong> | D</p>
+    <div class="answer-correct">Slide 55: 5 cycles to fill, then 1 result per cycle; VMUL then pays its own 5-cycle fill.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q99</strong> | A</p>
+    <div class="answer-correct">Slide 56: scalar pipeline stays busy, 1 instruction/cycle after one fill; classic vector refills per instruction (slide 55).</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q100</strong> | A</p>
+    <div class="answer-correct">Slides 55, 76: k + (n−1) = 5 + 63 = 68 cycles. 64 ignores startup; 320 is unpipelined per element.</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q101</strong> | B</p>
+    <div class="answer-correct">k + (n−1) = 5 + 31 = 36 cycles (slide 55/76 formula).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q102</strong> | C</p>
+    <div class="answer-correct">Slide 57: VLOAD loads a whole vector in one instruction (not one cycle in old processors); scalar loads one element per instruction.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q103</strong> | A</p>
+    <div class="answer-correct">Slide 58: 8 banks ⇒ 8 elements/cycle; 64/8 = 8 cycles.</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q104</strong> | D</p>
+    <div class="answer-correct">128 elements ÷ 16 per cycle = 8 cycles (slide 58 banking principle).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q105</strong> | C</p>
+    <div class="answer-correct">96 ÷ 8 banks = 12 cycles (slide 58).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q106</strong> | A</p>
+    <div class="answer-correct">Slides 58 and 55: load = 128/8 = 16 cycles. VADD streaming = k+(n−1) = 5+127 = 132 cycles. Total = 16 + 132 = 148 cycles.</div>
+    <div class="answer-wrong">Why B is wrong: startup/fill was undercounted | Why C is wrong: ignores bank load time and startup | Why D is wrong: overcounts the load</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q107</strong> | A</p>
+    <div class="answer-correct">Slide 59: N banks each deliver one word per cycle in parallel because addresses map to different banks.</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q108</strong> | B</p>
+    <div class="answer-correct">Slide 59 table: cycle 1 loads A[0]=10…A[3]=40 into V1[0–3]; cycle 2 loads A[4–7] into V1[4–7].</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q109</strong> | A</p>
+    <div class="answer-correct">Slides 52, 60: strided access fetches every nth element (matrix columns); the stride is calculated automatically. Consecutive access is fastest for dense vectors.</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q110</strong> | B</p>
+    <div class="answer-correct">Slide 60: consecutive access is loaded in bursts and is the fastest; strided access is for patterns like matrix columns.</div>
+    <div class="answer-wrong">Why A is wrong: stride is needed for columns, not dense vectors | Why C is wrong: random access wastes bandwidth | Why D is wrong: it loads no new elements</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q111</strong> | D</p>
+    <div class="answer-correct">Slide 60: while one vector loads, pipelines operate on a previous vector — latency hidden, throughput maintained.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q112</strong> | D</p>
+    <div class="answer-correct">Slide 61: scalar 9 + 9 = 18 loads/cycles; vector: one load for A's row, one for B's column = 2 cycles for 6 elements (modern processor).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q113</strong> | B</p>
+    <div class="answer-correct">Slide 62: the adder has one circuit; decode takes 1 cycle but add/load/store stream 64 cycles. True 64-wide addition needs an array of processors (slide 66).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q114</strong> | A</p>
+    <div class="answer-correct">Slide 62: 1 cycle decode/fetch, then 64 cycles of add (likewise load/store), one element per cycle through the single adder.</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q115</strong> | B</p>
+    <div class="answer-correct">Slide 62: decode/fetch is 1 cycle, but load/add/store of 64 elements each stream for about 64 cycles; there are not 64 adder circuits.</div>
+    <div class="answer-wrong">Why A is wrong: decode is not execution | Why C is wrong: 5 is only pipeline depth/startup | Why D is wrong: that multiplies elements by stages</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q116</strong> | B</p>
+    <div class="answer-correct">Slide 64: 256 bit = 32 bytes; 32 bytes / 4 bytes per 32-bit word = 8 words per cycle.</div>
+    <div class="answer-wrong">Why A is wrong: that is a 128-bit load | Why C is wrong: that is a 512-bit load | Why D is wrong: that confuses bytes with words</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q117</strong> | B</p>
+    <div class="answer-correct">Slides 58–59 and 63: banks work independently, each delivering one element/word per cycle, preventing stalls on a single port.</div>
+    <div class="answer-wrong">Why A is wrong: registers still hold the loaded vector | Why C is wrong: streaming still takes many cycles | Why D is wrong: banks feed data, they do not compute</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q118</strong> | A</p>
+    <div class="answer-correct">Slide 64 table: AVX-512 is 512-bit = 64 bytes = 16 32-bit words/cycle. AVX2 (256-bit) is 32 bytes / 8 words.</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q119</strong> | C</p>
+    <div class="answer-correct">Slide 64: AVX2 256-bit = 32 bytes = 8 × 32-bit words per cycle.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q120</strong> | C</p>
+    <div class="answer-correct">Slide 64: Arm SVE is scalable 128–2048 bit, up to 256 bytes = 64 × 32-bit words/cycle (implementation-dependent, like RISC-V V).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q121</strong> | D</p>
+    <div class="answer-correct">Slide 65 summary: classic vector = 1, advanced vector = 8–16, modern SIMD = 8–64 words/cycle.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q122</strong> | A</p>
+    <div class="answer-correct">Slide 66 states this: wide loads/stores yes, but 64-wide addition needs an array of processors.</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q123</strong> | B</p>
+    <div class="answer-correct">Slide 66: 512 bit = 64 bytes = 16 × 32-bit words per store.</div>
+    <div class="answer-wrong">Why A is wrong: that is 256-bit | Why C is wrong: that is 1024-bit | Why D is wrong: bits were confused with bytes</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q124</strong> | D</p>
+    <div class="answer-correct">Slide 67: array (SIMD) processors have many identical PEs executing the same instruction on different data — spatial, not pipelined, parallelism.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q125</strong> | B</p>
+    <div class="answer-correct">Slide 69: PEs are identical simple processors with ALU/registers/local memory; no instruction fetch/decode — central control. Counts: 64, 256, thousands.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q126</strong> | B</p>
+    <div class="answer-correct">Slide 69: single instruction stream broadcast to all PEs; manages program flow and branching.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q127</strong> | B</p>
+    <div class="answer-correct">Slide 70: interconnection network topologies include mesh, hypercube and ring; critical for data exchange between PEs.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q128</strong> | C</p>
+    <div class="answer-correct">Slide 70: distributed memory is typical; shared memory (all PEs, common memory) is less common.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q129</strong> | B</p>
+    <div class="answer-correct">Slide 71 comparison table: control-unit and memory-system rows.</div>
+    <div class="answer-wrong">Why A is wrong: that describes only the array side | Why C is wrong: the two are swapped | Why D is wrong: both have central control</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q130</strong> | D</p>
+    <div class="answer-correct">Slide 71 comparison table: vector = pipelining a single stream; array = spatial parallelism with many PEs.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q131</strong> | D</p>
+    <div class="answer-correct">Slide 71: vector is more flexible; array PEs must all do the same thing, so divergent branches hurt performance severely.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q132</strong> | B</p>
+    <div class="answer-correct">Slide 71: vector units handle scalar/vector/mixed code and varying lengths; true-SIMD array processors degrade severely when PEs need different operations.</div>
+    <div class="answer-wrong">Why A is wrong: branches hurt true SIMD | Why C is wrong: it reverses the strengths | Why D is wrong: fixed-point does not solve parallelism or branching</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q133</strong> | C</p>
+    <div class="answer-correct">Slide 71: vector programming model is sequential-with-extensions; array is massively parallel, explicitly programmed (e.g. CUDA for GPUs).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q134</strong> | D</p>
+    <div class="answer-correct">Slide 71: vector overhead very low; array low but distribution/alignment adds overhead.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q135</strong> | C</p>
+    <div class="answer-correct">Slides 72–73: 128 elements × 4 instructions = 512 scalar instructions.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q136</strong> | D</p>
+    <div class="answer-correct">Slide 74: 512 instructions × 5 cycles = 2560 cycles with no overlap.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q137</strong> | A</p>
+    <div class="answer-correct">Slide 75: total = k + (n−1) = 5 + 511 = 516 cycles.</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q138</strong> | A</p>
+    <div class="answer-correct">Slide 76: 128/64 = 2 chunks × 4 vector instructions (load A, load B, add, store) = 8 vector instructions.</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q139</strong> | B</p>
+    <div class="answer-correct">Slide 76: each vector instruction = 5 + 63 = 68 cycles; 8 × 68 = 544 cycles — slightly slower than scalar pipelined (516) due to per-instruction refill.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q140</strong> | B</p>
+    <div class="answer-correct">Slide 77: per batch VLOAD+VLOAD+VADD+VSTORE = 4 cycles; two batches = 8 cycles.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q141</strong> | A</p>
+    <div class="answer-correct">Slide 78: all PEs work in parallel; per-PE sequence load+load+add+store = 4 cycles total.</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q142</strong> | B</p>
+    <div class="answer-correct">Instructions = 64×4 = 256; pipelined = 5 + 255 = 260 cycles (slide 75 formula). Unpipelined would be 1280.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q143</strong> | D</p>
+    <div class="answer-correct">1 chunk × 4 instructions × 68 cycles = 272 cycles (slide 76 method).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q144</strong> | C</p>
+    <div class="answer-correct">256 × 4 = 1024 instructions; unpipelined 1024 × 5 = 5120 cycles (slides 73–74 method). 1028 is the pipelined figure.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q145</strong> | D</p>
+    <div class="answer-correct">k + (n−1) = 5 + 1023 = 1028 cycles (slide 75).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q146</strong> | C</p>
+    <div class="answer-correct">Chunks = 256/64 = 4; instructions = 16; 16 × 68 = 1088 cycles (slide 76).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q147</strong> | B</p>
+    <div class="answer-correct">SIMD: 4 batches × 4 cycles = 16 (slide 77). Array 256 PEs: one element each, 4 cycles (slide 78).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q148</strong> | B</p>
+    <div class="answer-correct">Chunks = 128/32 = 4; instructions = 16; each = 5 + 31 = 36 cycles; 16 × 36 = 576 cycles (slides 55, 76). Shorter vectors pay refill more often.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q149</strong> | A</p>
+    <div class="answer-correct">Each PE handles 2 elements in sequence: 2 rounds × 4 cycles = 8 cycles (slide 78 reasoning).</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q150</strong> | B</p>
+    <div class="answer-correct">Slides 69 and 78: 192/64 = 3 rounds; each round takes 4 cycles (load, load, add, store), so 3 × 4 = 12 cycles.</div>
+    <div class="answer-wrong">Why A is wrong: that needs 192 PEs | Why C is wrong: that is scalar element count | Why D is wrong: that is total operations without parallelism</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q151</strong> | C</p>
+    <div class="answer-correct">2560 / 8 = 320× (slides 74, 77). Array (4 cycles) would be 640×.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q152</strong> | D</p>
+    <div class="answer-correct">Slides 55–56, 75–76: per-instruction startup (8 fills) vs scalar's single fill; without chaining the refill cost dominates here.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q153</strong> | A</p>
+    <div class="answer-correct">Slide 76 assumes no chaining; overlap of load/compute (slide 60) hides latency — chaining similarly starts consuming elements as they emerge.</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q154</strong> | A</p>
+    <div class="answer-correct">Slides 67, 78: true spatial parallelism — 128 PEs, 4 cycles total, versus SIMD 8 and classic vector 544.</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q155</strong> | B</p>
+    <div class="answer-correct">Slides 34–37, 43: data-parallel, branch-free array work is exactly the vector processor's strength.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q156</strong> | C</p>
+    <div class="answer-correct">Slide 71 flexibility row: all PEs must do the same thing; divergent branches severely degrade array performance.</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q157</strong> | B</p>
+    <div class="answer-correct">Slide 58–59: banks deliver elements in parallel. Coprocessor 1 is the FPU (slide 7); GRS is not a mode (slide 19); PEs have no fetch/decode (slide 69).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q158</strong> | D</p>
+    <div class="answer-correct">Shift left twice (0.0110 → 0.110 → 1.10), exponent 10 − 2 = 8 (slide 17).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q159</strong> | C</p>
+    <div class="answer-correct">Halfway, LSB odd → round up: 1.1111 + 0.0001 = 10.0000, which renormalizes to 1.0000 × 2^(E+1) (slides 17, 23–25).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q160</strong> | D</p>
+    <div class="answer-correct">k + (n−1) = 6 + 127 = 133 cycles (slide 55 formula).</div>
+    <div class="answer-wrong">Why A is wrong: not supported by the lecture content for this concept | Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  <div class="answer-section">
+    <p><strong>Q161</strong> | A</p>
+    <div class="answer-correct">64/4 = 16 cycles; 64/8 = 8 cycles (slide 58).</div>
+    <div class="answer-wrong">Why B is wrong: not supported by the lecture content for this concept | Why C is wrong: not supported by the lecture content for this concept | Why D is wrong: not supported by the lecture content for this concept</div>
+  </div>
+
+  
+
+
+
+
+
+<style>
+.choice{cursor:pointer}
+.choice.picked-correct{background:#dcfce7!important;border:1px solid #22c55e;color:#14532d;font-weight:700}
+.choice.picked-wrong{background:#fef2f2!important;border:1px solid #ef4444;color:#7f1d1d;font-weight:700}
+.choice.reveal-correct{background:#dcfce7!important;border:1px dashed #22c55e;color:#14532d}
+.explain-box{display:none;margin-top:10px;background:#f0fdf4;border:1px solid #86efac;border-radius:6px;padding:10px 14px;font-size:10pt}
+.explain-box.show{display:block}
+.explain-box .verdict{font-weight:800;margin-bottom:6px}
+.diff-badge{display:inline-block;padding:1px 10px;border-radius:999px;font-size:8.5pt;font-weight:700;margin-inline-start:8px;vertical-align:middle}
+.diff-easy{background:#dcfce7;color:#14532d}.diff-med{background:#fef3c7;color:#92400e}.diff-hard{background:#fee2e2;color:#7f1d1d}
+#score-bar{position:fixed;top:0;left:0;right:0;z-index:999;background:#0f172a;color:#f8fafc;text-align:center;padding:8px;font-family:'Segoe UI',Arial,sans-serif;font-size:14px}
+#score-bar button{margin-inline-start:10px;padding:3px 12px;border-radius:6px;border:0;background:#3b82f6;color:#fff;cursor:pointer}
+@media print{#score-bar{display:none}.explain-box{display:block}}
+</style>
+<script>
+(function(){
+  var sections=[].slice.call(document.querySelectorAll('.answer-section'));
+  var answers=sections.map(function(s){
+    var m=s.textContent.match(/Q\s*\d+\s*\|\s*\[?([A-D])\]?/);
+    return m?m[1]:null;
+  });
+  var bar=document.createElement('div');bar.id='score-bar';
+  bar.innerHTML='النتيجة: <span id="sc">0</span> صح من <span id="dn">0</span> &nbsp;|&nbsp; اختار الإجابة وهيظهر الشرح ومكانها في السلايد<button id="rst">ابدأ من الأول</button><button id="key">إظهار/إخفاء مفتاح الإجابات</button>';
+  document.body.appendChild(bar);
+  document.body.style.paddingTop='46px';
+  sections.forEach(function(s){s.style.display='none';});
+  document.querySelectorAll('.section-divider').forEach(function(d){
+    if(/answer key/i.test(d.textContent)) d.style.display='none';
+  });
+  var keyShown=false;
+  document.getElementById('key').addEventListener('click',function(){
+    keyShown=!keyShown;
+    sections.forEach(function(s){s.style.display=keyShown?'':'none';});
+    document.querySelectorAll('.section-divider').forEach(function(d){
+      if(/answer key/i.test(d.textContent)) d.style.display=keyShown?'':'none';
+    });
+  });
+  var correct=0,done=0;
+  document.querySelectorAll('.question-box').forEach(function(box,idx){
+    var ans=answers[idx]; if(!ans) return;
+    var choices=box.querySelectorAll('.choice');
+    var exp=document.createElement('div');exp.className='explain-box';
+    box.appendChild(exp);
+    choices.forEach(function(ch,i){
+      var letter='ABCD'[i];
+      ch.addEventListener('click',function(){
+        if(box.dataset.done) return;
+        box.dataset.done='1'; done++;
+        var ok=(letter===ans);
+        if(ok){ch.classList.add('picked-correct');correct++;}
+        else{ch.classList.add('picked-wrong');
+          choices.forEach(function(c2,j){if('ABCD'[j]===ans)c2.classList.add('reveal-correct');});}
+        exp.innerHTML='<div class="verdict">'+(ok?'✅ صح! أحسنت':'❌ غلط، الصح '+ans)+'</div>'+sections[idx].innerHTML;
+        exp.classList.add('show');
+        document.getElementById('sc').textContent=correct;
+        document.getElementById('dn').textContent=done;
+      });
+    });
+  });
+  document.getElementById('rst').addEventListener('click',function(){location.reload();});
+})();
+</script>
+</body>
+</html>
